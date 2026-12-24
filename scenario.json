@@ -1,0 +1,16 @@
+{
+  "opening": 200,
+  "periods": [0,3,6,9,12],
+  "buffers": [100,100,100,100,100],
+  "sources": [
+    {"name":"Commercial Paper","draw":0,"maturity":3,"rate":2.2,"fee":0.2,"min":0,"max":350},
+    {"name":"Bank term loan","draw":0,"maturity":12,"rate":2.7,"fee":0.1,"min":0,"max":300},
+    {"name":"Fixed-rate bond","draw":0,"maturity":36,"rate":3.0,"fee":0.3,"min":0,"max":600},
+    {"name":"Committed term loan","draw":6,"maturity":18,"rate":3.25,"fee":0.1,"min":0,"max":300}
+  ],
+  "scenarios": [
+    {"name":"Base","inflows":[250,80,50,0,200],"outflows":[1150,0,0,0,0]},
+    {"name":"Liquidity stress","inflows":[250,80,50,0,200],"outflows":[1150,0,0,80,0]},
+    {"name":"Combined stress","inflows":[250,80,50,0,150],"outflows":[1150,0,0,80,0]}
+  ]
+}
