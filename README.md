@@ -5,9 +5,9 @@ Independent Projects | Applied Financial Engineering, Treasury & Risk Management
 ## Start here
 
 1. Open `Funding_Strategy_Lab.html` in Chrome/Edge/Firefox (offline, no server or installation).
-2. Select **Base only** or **Robust**, adjust the inputs and click **Optimize**.
+2. Choose **แผนปลอดภัย** (Robust) or **แผนประหยัด** (Base only) and adjust the inputs. Results recalculate as you type.
 3. Open `Funding_Optimization_Verifier.xlsx` in desktop Excel. Match the assumptions in Inputs and mode in Dashboard!C5.
-4. Click **Copy plan for Excel** on the web page and paste the four values at Model!C8. Click **Copy audit values** and paste at Audit!C8.
+4. On the web page open **ส่งออกและตรวจทานกับ Excel**. Click **คัดลอกแผน** and paste the four values at Model!C8. Click **คัดลอกค่าตรวจสอบ** and paste at Audit!C8.
 5. Review Dashboard!C6 (FEASIBLE or BREACH), Model's dated cash flows, and Audit. If using Excel independently, follow START.HERE to configure the Simplex LP Solver add-in. The workbook recalculates a plan but does not automatically re-optimize.
 
 ## Model and assumptions
@@ -43,8 +43,8 @@ Headroom = cash balance minus required buffer. Base combined-stress M12 cash = -
 - `scenario.json`: synthetic default input.
 - `engine.js`, `app_template.html`: source; use `python build_web.py` to regenerate HTML.
 - `test_reference.py`: independently formulates the LP using SciPy; 44 base/robust parity cases passed, including infeasible cases. Run with Python, NumPy, SciPy and Node.js.
-- `test_ui_smoke.js`: Node-based DOM-stub smoke test for the embedded script (base/robust, infeasible, reset, missing input). Run `node test_ui_smoke.js`.
-- Excel formula results, all default scenario cash balances, missing-input and breach cases were recalculated and checked. The workbook XML passed archive/error and formula checks. The web app was also checked in headless desktop Chrome on Windows (base/robust, edited input, infeasible, reset, missing input, clipboard copy with its fallback prompt, and CSV export). Native desktop Excel Solver has not been run; the workbook includes the Solver setup.
+- `test_ui_smoke.js`: Node-based DOM-stub smoke test for the embedded script (base/robust, live edits, infeasible, reset, invalid input). Run `node test_ui_smoke.js`.
+- Excel formula results, all default scenario cash balances, missing-input and breach cases were recalculated and checked. The workbook XML passed archive/error and formula checks. The web app layout was also checked in headless desktop Chrome on Windows at desktop and mobile widths. Native desktop Excel Solver has not been run; the workbook includes the Solver setup.
 
 ## Data rule
 

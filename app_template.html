@@ -1,58 +1,191 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Funding Strategy Lab</title>
 <style>
-:root{--ink:#203247;--muted:#64748b;--line:#d8e1e8;--bg:#f1f5f8;--blue:#126b87;--teal:#087d70;--bad:#b83b39;--card:#fff}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#173548;color:#fff;padding:28px max(calc((100vw - 1320px)/2),24px)}header p{color:#c6dbe3;margin:6px 0 0}h1{margin:0;font-size:30px;letter-spacing:-.4px}main{max-width:1360px;margin:auto;padding:24px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:16px 0 8px}.muted,small{color:var(--muted)}label{font-weight:600}input,select,button{font:inherit}input,select{background:#f8fcff;border:1px solid #bacbd5;border-radius:5px;color:#126b87;padding:7px 9px}input{width:112px;text-align:right;max-width:100%}button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:10px 15px;background:white;color:var(--ink);font-weight:600}button.primary{background:#126b87;border-color:#126b87;color:#fff}button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:not-allowed}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.kpi{border:1px solid var(--line);padding:14px;border-radius:7px;background:#fbfdfe}.kpi b{display:block;font-size:26px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e6edf2;text-align:right;padding:9px 10px}th{background:#f5f8fa;font-weight:600;color:#42566a}td:first-child,th:first-child{text-align:left}td input{width:94px}.bad{color:var(--bad);font-weight:700}.good{color:var(--teal);font-weight:700}.notice{border-left:4px solid var(--blue);background:#eaf4f7;padding:11px 14px;margin:10px 0}.notice.badnotice{background:#fff0ee;border-color:var(--bad)}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px}.dot{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%}svg{display:block;width:100%;height:auto;max-height:300px}.sub{font-size:13px;color:var(--muted)}details{margin:10px 0}summary{cursor:pointer;font-weight:600}footer{font-size:13px;color:var(--muted);padding:0 0 22px}@media(max-width:800px){main{padding:12px}.card{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:21px}header{padding:20px}h1{font-size:25px}}
-</style></head><body><header><h1>Funding Strategy Lab</h1><p>Module 05 · Multi-period funding optimization · THB million · Synthetic data</p></header><main>
-<div class="card"><div class="row"><div><h2>กลยุทธ์ที่เหมาะสมภายใต้ข้อจำกัด</h2><div class="muted">12 เดือน • ดอกเบี้ยคงที่ตามสมมติฐาน • เงินกู้ที่วางแผนไว้เบิกล่วงหน้าได้ตามกำหนด</div></div><div class="toolbar"><label for="mode">Optimization mode</label><select id="mode"><option value="robust">Robust · 3 scenarios</option><option value="base">Base only</option></select><button id="solve" class="primary">Optimize</button><button id="reset">Reset</button></div></div><div id="status" aria-live="polite"></div><div class="grid" id="kpis"></div><div id="compare"></div></div>
-<div class="card"><h2>1. Inputs — Funding sources</h2><p class="sub">แก้ดอกเบี้ย ค่าธรรมเนียม และข้อจำกัดขั้นต่ำ/สูงสุดได้ กำหนดวันเบิก/ครบกำหนดคงที่ในรุ่นนี้ Min หมายถึงยอดขั้นต่ำที่ต้องเบิก (ไม่ใช่ minimum lot size)</p><div class="scroll"><table><thead><tr><th>Source</th><th>Draw</th><th>Maturity</th><th>Rate % p.a.</th><th>Fee %</th><th>Min</th><th>Max</th></tr></thead><tbody id="sourceInputs"></tbody></table></div></div>
-<div class="card"><h2>2. Inputs — Liquidity assumptions</h2><div class="toolbar"><label for="opening">Opening cash</label><input id="opening" type="number" min="0" step="any"></div><p class="sub">กระแสเงินสดของธุรกิจในแต่ละ bucket ก่อน funding ใหม่ (ไม่ใช่ยอดสะสม) • ระบุ Inflow และ Outflow เป็นค่าบวก • ปรับ minimum buffer รายช่วงเวลา</p><div class="scroll"><table><thead><tr><th>Scenario / cash flow</th><th>M0</th><th>M3</th><th>M6</th><th>M9</th><th>M12</th></tr></thead><tbody id="cfInputs"></tbody></table></div></div>
-<div class="card"><div class="row"><div><h2>3. Optimal funding plan</h2><div class="sub">ยอดเบิกเป็นเงินต้น ไม่ใช่เงินสดสุทธิหลังหักค่าธรรมเนียม</div></div><div class="toolbar"><button id="copy">Copy plan for Excel</button><button id="auditCopy">Copy audit values</button><button id="export">Export results CSV</button></div></div><div id="plan"></div></div>
-<div class="card"><h2>4. Cash balance & scenario validation</h2><div id="chart"></div><div id="cash"></div></div>
-<div class="card"><h2>5. Funding cash-flow reconciliation</h2><div id="flow"></div></div>
-<div class="card"><h2>วิธีอ่านผลและข้อจำกัด</h2><ul><li>Objective = ดอกเบี้ยที่รับรู้ใน 12 เดือน + upfront fee (ไม่ใช่ต้นทุนตลอดอายุเงินกู้หรือ annualized blended cost)</li><li>Cash balance = เงินสดเริ่มต้น + กระแสเงินสดธุรกิจสะสม + กระแสเงินทุนสุทธิสะสม; ทดสอบ Cash ≥ Buffer ทุก bucket</li><li>CP อายุ 3 เดือน และ Bank term loan อายุ 12 เดือน จ่ายเงินต้นพร้อมดอกเบี้ยเมื่อครบกำหนด; Bond จ่าย coupon ปีแรกที่ M12; Committed term loan เบิก M6 ครบกำหนด M18 จึงยังไม่จ่ายเงินต้น/ดอกเบี้ยใน horizon</li><li>Robust: แผนเดียวรองรับทั้งสาม scenario; ไม่มีการเปลี่ยนแผนหลังรู้ผล stress; ถือว่าวงเงินที่ระบุเบิกได้จริงตามแผน ไม่ได้สมมติ rollover</li><li>Cash flow เป็นจุดสิ้น bucket เท่านั้น ไม่วัด intraday risk; ไม่รวมภาษี, ผลตอบแทนเงินสด, NCR, collateral haircut, concentration หรือดอกเบี้ยผันแปร; ไม่รับรองความสามารถชำระหลัง M12</li><li>LP ต่อเนื่อง (fractional amounts); หากต้องใช้ขั้นต่ำต่อดีลหรือ lot size แบบมีเงื่อนไข ต้องใช้ mixed-integer model</li></ul><p class="sub">ตรวจสอบกับ Excel: ตั้ง inputs ให้เหมือนกัน เลือก mode เดียวกัน จากนั้น Copy plan และวาง 4 ยอดเริ่มที่ Model!C8; กด Copy audit values แล้ววางที่ Audit!C8:C12 เพื่อตรวจเทียบต้นทุนและ cash balance. Excel คำนวณแผน ไม่ได้ optimize อัตโนมัติ — สามารถใช้ Solver ตามคู่มือ.</p></div>
-<footer>Independent Projects — synthetic data only. Educational prototype; not production funding advice.</footer></main>
+:root{--ink:#1c2f3d;--muted:#566875;--line:#d5dfe5;--bg:#eef3f5;--card:#fff;--accent:#126b87;--tint:#e6f1f5;--good:#08695e;--bad:#b0302e;--badbg:#fdeeec;--s0:#0f7cab;--s1:#c77a12;--s2:#7a4fb5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 "Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:auto;padding:0 24px}
+header.wrap{padding-top:28px;padding-bottom:20px}.jump{display:none}h1{margin:0;font-size:28px;line-height:1.4;text-wrap:balance}header p{margin:4px 0 0;color:var(--muted);text-wrap:pretty}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;align-items:start;padding-bottom:32px}
+section,.panel,.more>details{background:var(--card);border:1px solid var(--line);border-radius:10px}
+section{padding:22px 24px;margin-bottom:16px}
+h2{font-size:20px;line-height:1.45;margin:0 0 4px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+input,button{font:inherit}button{cursor:pointer;border:1px solid #b5c5ce;border-radius:7px;padding:7px 14px;background:#fff;color:var(--ink);font-weight:600}button:hover{background:var(--tint)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #5fb0cb;outline-offset:2px}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;padding:0;margin:0}
+.choice{position:relative;display:block;border:2px solid var(--line);border-radius:9px;padding:14px 16px;cursor:pointer}.choice:hover{border-color:#8fb6c5}.choice:has(input:checked){border-color:var(--accent);background:var(--tint)}.choice:has(:focus-visible){outline:3px solid #5fb0cb;outline-offset:2px}
+.choice input{accent-color:var(--accent);width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px}.choice b{font-size:17px}.choice p{margin:2px 0 10px;font-size:14px;color:var(--muted)}
+.cost{font-size:15px}.cost strong{font-size:22px}.checks{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.verdict{margin:14px 0 0}.alert{background:var(--badbg);color:var(--ink);border-radius:8px;padding:12px 16px;margin:14px 0 0}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0 8px}.totals span{display:block;font-size:14px;color:var(--muted)}.totals b{font-size:26px;line-height:1.35}.totals small{font-size:14px;color:var(--muted)}
+.src{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) 116px;gap:4px 20px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.src:last-child{padding-bottom:0}.src small{display:block;color:var(--muted);font-size:14px}.src .amt{text-align:right;font-size:20px;font-weight:700;line-height:1.3}.src .amt small{font-weight:400}.src.off b,.src.off .amt{color:var(--muted)}
+.meter{height:10px;background:#dfe8ec;border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
+.legend{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.plot{position:relative}svg{display:block;width:100%}.tip{position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid #b5c5ce;border-radius:7px;padding:8px 12px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 3px 10px #1c2f3d22}.tip div{display:flex;justify-content:space-between;gap:16px}
+.stale{opacity:.4}
+.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.phead{position:sticky;top:0;z-index:1;background:#fff;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.phead .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.phead h2{margin:0}.phead button{font-size:14px;padding:4px 10px}
+#live{font-size:14px;margin:4px 0 0;color:var(--muted)}#live.bad{color:var(--bad)}
+summary{cursor:pointer;font-weight:600}.panel details{border-bottom:1px solid var(--line);padding:12px 18px}.panel details:last-child{border:0}.panel .sub{margin:4px 0 10px}
+.panel input{width:100%;min-width:0;text-align:right;background:#f7fbfc;border:1px solid #a9bcc6;border-radius:6px;padding:6px 8px;color:var(--ink)}.panel input[aria-invalid=true]{border:2px solid var(--bad);background:var(--badbg)}
+.field{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:10px}.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:13px;color:var(--muted)}.five input{padding:6px 4px}.lbl{margin:14px 0 4px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;font-size:14px;padding:6px 4px}.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.months{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;color:var(--muted);padding-bottom:14px}.srcname{font-weight:600;margin:0}
+.more>details{padding:13px 24px;margin-bottom:10px}.more h3{font-size:16px;margin:18px 0 6px}.more li{margin-bottom:6px}.more ol,.more ul{padding-left:22px;max-width:75ch}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{border-bottom:1px solid var(--line);text-align:right;padding:7px 10px}th{color:var(--muted);font-weight:600}td:first-child,th:first-child{text-align:left}
+footer{font-size:14px;color:var(--muted);}footer.wrap{padding-bottom:28px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}.jump{display:inline-block;margin-top:8px;color:var(--accent);font-weight:600}}
+@media(max-width:600px){.wrap{padding-left:14px;padding-right:14px}h1{font-size:23px}section{padding:16px}.choices{grid-template-columns:1fr}.totals{gap:10px}.totals b{font-size:21px;display:block}.totals{align-items:end}.totals span{line-height:1.4}.src{grid-template-columns:minmax(0,1fr) 116px}.src .use{grid-column:1/-1;grid-row:2}.more>details{padding:12px 16px}}
+</style></head><body>
+<header class="wrap"><h1>ควรกู้จากแหล่งไหน เท่าไร ให้ต้นทุนต่ำสุดและเงินสดไม่ขาดมือ</h1><p>Funding Strategy Lab คำนวณแผนกู้เงิน 12 เดือนให้อัตโนมัติ ตัวเลขทั้งหมดเป็นข้อมูลสมมติ หน่วยล้านบาท</p><a class="jump" href="#inputs">ไปที่ช่องปรับตัวเลข ↓</a></header>
+<div class="wrap layout"><main>
+<section><h2>เลือกแผนที่ต้องการ</h2><p class="sub">ทั้งสองแผนคือแผนที่ถูกที่สุดภายใต้เงื่อนไขของตัวเอง ต่างกันที่เผื่อสถานการณ์แย่ไว้แค่ไหน</p>
+<fieldset class="choices" id="plans" aria-label="เลือกแผน">
+<label class="choice"><input type="radio" name="mode" id="modeRobust" checked><b>แผนปลอดภัย</b><p>เงินสดต้องพอในทุกสถานการณ์ (Robust)</p><div id="cardRobust"></div></label>
+<label class="choice"><input type="radio" name="mode" id="modeBase"><b>แผนประหยัด</b><p>เงินสดพอเฉพาะสถานการณ์ปกติ (Base only)</p><div id="cardBase"></div></label>
+</fieldset><div id="status"></div></section>
+<div id="results">
+<section><h2 id="planTitle"></h2><div class="totals" id="kpis"></div><div id="sources"></div></section>
+<section><h2>เงินสดคงเหลือพอไหม</h2><p class="sub" id="cashNote"></p><div class="legend" id="legend"></div><div class="plot" id="plot"><div id="chart"></div><div class="tip" id="tip" hidden></div></div></section>
+</div>
+<div class="more">
+<details><summary>ตารางตัวเลขละเอียด</summary><div id="tables"></div></details>
+<details><summary>ส่งออกและตรวจทานกับ Excel</summary><div class="toolbar"><button id="copy">คัดลอกแผน</button><button id="auditCopy">คัดลอกค่าตรวจสอบ</button><button id="export">ดาวน์โหลด CSV</button></div>
+<ol><li>เปิด Funding_Optimization_Verifier.xlsx ตั้งตัวเลขในชีต Inputs ให้ตรงกับหน้านี้ และเลือก mode เดียวกันที่ Dashboard!C5</li><li>กด “คัดลอกแผน” แล้ววางที่ Model!C8</li><li>กด “คัดลอกค่าตรวจสอบ” แล้ววางที่ Audit!C8</li><li>ดูผลที่ Dashboard!C6 และชีต Audit</li></ol><p class="sub">Excel คำนวณผลของแผนที่วาง แต่ไม่ได้หาแผนที่ดีที่สุดให้อัตโนมัติ ถ้าต้องการให้ใช้ Solver ตามคู่มือในไฟล์</p></details>
+<details><summary>วิธีคำนวณและข้อจำกัด</summary><ul>
+<li><b>ต้นทุน 12 เดือน</b> คือค่าธรรมเนียมตอนเบิกบวกดอกเบี้ยที่เกิดใน 12 เดือน ไม่ใช่ต้นทุนตลอดอายุเงินกู้</li>
+<li><b>เงินสดคงเหลือ</b> คือเงินสดตั้งต้น บวกเงินเข้าออกสะสมของธุรกิจ บวกเงินกู้สุทธิสะสม และต้องไม่ต่ำกว่าเงินสดขั้นต่ำทุกงวด</li>
+<li><b>การชำระคืน</b> CP คืนพร้อมดอกเบี้ยเดือน 3 เงินกู้ธนาคารคืนพร้อมดอกเบี้ยเดือน 12 หุ้นกู้จ่ายดอกเบี้ยงวดแรกเดือน 12 ส่วนวงเงินกู้ล่วงหน้าเบิกเดือน 6 และคืนเดือน 18</li>
+<li><b>แผนปลอดภัย</b> ใช้แผนเดียวรองรับทั้งสามสถานการณ์ ไม่มีการปรับแผนภายหลัง ถือว่าเบิกวงเงินได้จริงตามกำหนด และไม่ได้สมมติว่าต่ออายุหนี้ได้</li>
+<li><b>สิ่งที่ไม่ได้คิด</b> ความเสี่ยงระหว่างวัน ภาษี ผลตอบแทนเงินสด NCR หลักประกัน การกระจุกตัว ดอกเบี้ยลอยตัว และความสามารถชำระหนี้หลังเดือน 12</li>
+<li><b>ยอดกู้เป็นเศษได้</b> เพราะเป็นโมเดลเชิงเส้นต่อเนื่อง (LP) ถ้าต้องมีขนาดขั้นต่ำต่อดีลแบบมีเงื่อนไขต้องใช้ mixed-integer model</li></ul></details>
+</div></main>
+<aside class="panel" id="inputs" aria-label="ปรับตัวเลข"><div class="phead"><div class="row"><h2>ปรับตัวเลข</h2><button id="reset">คืนค่าตัวอย่าง</button></div><p id="live" aria-live="polite"></p></div>
+<details open><summary>เงินสดของเรา</summary><div class="field lbl"><label for="opening">เงินสดตั้งต้น</label><input id="opening" type="number" min="0" step="any"></div><p class="lbl">เงินสดขั้นต่ำที่ต้องมีในแต่ละงวด</p><div class="five" id="bufInputs"></div></details>
+<details open><summary>เงินเข้าออกของธุรกิจ</summary><p class="sub">ยอดของแต่ละงวด ไม่ใช่ยอดสะสม และยังไม่รวมเงินกู้</p><div class="tabs" id="tabs"></div><div id="cfInputs"></div></details>
+<details><summary>เงื่อนไขแหล่งเงินกู้</summary><p class="sub">“ต้องกู้อย่างน้อย” คือยอดที่บังคับเบิกเสมอ ถ้าไม่บังคับให้ใส่ 0</p><div id="sourceInputs"></div></details>
+</aside></div>
+<footer class="wrap">โปรเจกต์เพื่อการศึกษา ใช้ข้อมูลสมมติเท่านั้น ไม่ใช่คำแนะนำทางการเงิน</footer>
 <script>
 const DEFAULT=__DEFAULT__;
 __ENGINE__
-let d=JSON.parse(JSON.stringify(DEFAULT)),current=null,results=null;
-const $=id=>document.getElementById(id), fmt=(v,n=3)=>Math.abs(v)<0.0000001?'0.000':v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}), cls=v=>v<-1e-6?'bad':'good';
-const numInput=(id,v)=>'<input aria-label="'+id+'" id="'+id+'" type="number" min="0" step="any" value="'+v+'">';
+const SOURCE_TH=['ตั๋วเงินระยะสั้น (CP)','เงินกู้ธนาคาร','หุ้นกู้ดอกเบี้ยคงที่','วงเงินกู้ล่วงหน้า'],SCEN_TH=['ปกติ','สภาพคล่องตึง','วิกฤตซ้อน'],COLORS=['var(--s0)','var(--s1)','var(--s2)'];
+const copyOf=o=>JSON.parse(JSON.stringify(o)),$=id=>document.getElementById(id);
+let d=copyOf(DEFAULT),mode='robust',current=null,results=null;
+const fmt=(v,n=1)=>(Math.abs(v)<0.5*10**-n?0:v).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const month=t=>t===0?'วันนี้':'เดือน '+t;
+const minOf=a=>Math.min(...a.flat()),short=v=>v<-1e-6;
+const selectedHeadroom=r=>minOf(mode==='base'?r.headroom[0]:r.headroom);
+const table=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+
+// Every editable number: input id, Thai label, upper limit, where it lives in d.
+const FIELDS=[{id:'opening',label:'เงินสดตั้งต้น',max:1e7,obj:x=>x,key:'opening'},
+ ...DEFAULT.periods.map((t,j)=>({id:'buf'+j,label:'เงินสดขั้นต่ำ '+month(t),max:1e7,obj:x=>x.buffers,key:j})),
+ ...DEFAULT.scenarios.flatMap((_,i)=>[['inflows','เงินเข้า'],['outflows','เงินออก']].flatMap(([k,th])=>DEFAULT.periods.map((t,j)=>({id:'c'+i+k+j,label:th+' '+month(t)+' ('+SCEN_TH[i]+')',max:1e7,obj:x=>x.scenarios[i][k],key:j})))),
+ ...DEFAULT.sources.flatMap((_,i)=>[['rate','ดอกเบี้ย % ต่อปี',100],['fee','ค่าธรรมเนียม %',99],['min','ต้องกู้อย่างน้อย',1e7],['max','กู้ได้สูงสุด',1e7]].map(([k,th,max])=>({id:'s'+i+k,label:th+' ('+SOURCE_TH[i]+')',max,obj:x=>x.sources[i],key:k})))];
+const FIELD=Object.fromEntries(FIELDS.map(f=>[f.id,f]));
+const numInput=id=>'<input aria-label="'+FIELD[id].label+'" id="'+id+'" type="number" min="0" step="any" value="'+FIELD[id].obj(d)[FIELD[id].key]+'">';
 function makeInputs(){
  $('opening').value=d.opening;
- $('sourceInputs').innerHTML=d.sources.map((s,i)=>'<tr><td>'+s.name+'</td><td>M'+s.draw+'</td><td>M'+s.maturity+'</td>'+['rate','fee','min','max'].map(k=>'<td>'+numInput('s'+i+k,s[k])+'</td>').join('')+'</tr>').join('');
- $('cfInputs').innerHTML=d.scenarios.map((s,i)=>['inflows','outflows'].map(k=>'<tr><td>'+s.name+' · '+k+'</td>'+s[k].map((v,j)=>'<td>'+numInput('c'+i+k+j,v)+'</td>').join('')+'</tr>').join('')).join('')+'<tr><th>Minimum buffer</th>'+d.buffers.map((v,i)=>'<td>'+numInput('buf'+i,v)+'</td>').join('')+'</tr>';
- document.querySelectorAll('input').forEach(el=>el.oninput=()=>{current=null;results=null;$('status').innerHTML='<div class="notice">Inputs changed — กด Optimize เพื่อคำนวณใหม่</div>';['plan','chart','cash','flow','compare','kpis'].forEach(id=>$(id).innerHTML='');$('copy').disabled=$('auditCopy').disabled=$('export').disabled=true;});
+ $('bufInputs').innerHTML=d.periods.map((t,j)=>'<div>'+month(t)+numInput('buf'+j)+'</div>').join('');
+ $('cfInputs').innerHTML=d.scenarios.map((_,i)=>'<div class="months" id="scen'+i+'"><span>งวด</span><span>เงินเข้า</span><span>เงินออก</span>'+d.periods.map((t,j)=>'<span>'+month(t)+'</span>'+numInput('c'+i+'inflows'+j)+numInput('c'+i+'outflows'+j)).join('')+'</div>').join('');
+ $('sourceInputs').innerHTML=d.sources.map((_,i)=>'<p class="srcname">'+SOURCE_TH[i]+'</p><div class="four">'+[['min','ต้องกู้อย่างน้อย'],['max','กู้ได้สูงสุด'],['rate','ดอกเบี้ย % ต่อปี'],['fee','ค่าธรรมเนียม %']].map(([k,th])=>'<div>'+th+numInput('s'+i+k)+'</div>').join('')+'</div>').join('');
+ showScenario(0);
 }
-function takeInputs(){const val=id=>$(id).value.trim()===''?NaN:Number($(id).value);d.opening=val('opening');d.sources.forEach((s,i)=>['rate','fee','min','max'].forEach(k=>s[k]=val('s'+i+k)));d.scenarios.forEach((z,i)=>['inflows','outflows'].forEach(k=>z[k]=z[k].map((v,j)=>val('c'+i+k+j))));d.buffers=d.buffers.map((v,i)=>val('buf'+i));validate(d);}
-const makeTable=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-const colored=v=>'<span class="'+cls(v)+'">'+fmt(v)+'</span>';
-function chart(r){
- const series=[...r.cash,d.buffers], colors=['#126b87','#cf912c','#b83b39','#53677b'],all=series.flat(),lo=Math.min(0,...all),hi=Math.max(1,...all)*1.08,span=hi-lo, x=i=>66+i*164,y=v=>220-(v-lo)/span*180;
- let g='';for(let i=0;i<=4;i++){const v=lo+span*i/4;g+='<line x1="66" x2="722" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d8e1e8"/><text x="60" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#64748b">'+fmt(v,1)+'</text>';}
- d.periods.forEach((v,i)=>g+='<text x="'+x(i)+'" y="244" text-anchor="middle" font-size="12" fill="#64748b">M'+v+'</text>');
- series.forEach((a,i)=>{g+='<polyline points="'+a.map((v,j)=>x(j)+','+y(v)).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2.5" '+(i===3?'stroke-dasharray="5 5"':'')+'/>';a.forEach((v,j)=>g+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="3.4" fill="'+colors[i]+'"><title>'+fmt(v)+'</title></circle>');});
- $('chart').innerHTML='<div class="legend">'+['Base','Liquidity stress','Combined stress','Buffer'].map((s,i)=>'<span><i class="dot" style="background:'+colors[i]+'"></i>'+s+'</span>').join('')+'</div><svg role="img" aria-label="Cash balances by scenario and minimum buffer" viewBox="0 0 760 260">'+g+'</svg>';
+function showScenario(n){
+ $('tabs').innerHTML=SCEN_TH.map((s,i)=>'<button type="button" data-scenario="'+i+'" aria-pressed="'+(i===n)+'">'+s+'</button>').join('');
+ SCEN_TH.forEach((_,i)=>$('scen'+i).hidden=i!==n);
+}
+// Returns null when every input is usable, otherwise a message naming the first bad field.
+function readInputs(){
+ let error=null;
+ const flag=(f,msg)=>{$(f.id).ariaInvalid='true';error=error||msg;};
+ FIELDS.forEach(f=>{const raw=$(f.id).value.trim(),v=Number(raw);$(f.id).ariaInvalid='false';
+  if(raw===''||!Number.isFinite(v)||v<0||v>f.max)flag(f,'ช่อง “'+f.label+'” ต้องเป็นตัวเลข 0 ถึง '+f.max.toLocaleString('en-US'));
+  else f.obj(d)[f.key]=v;});
+ if(!error)d.sources.forEach((s,i)=>{if(s.max<s.min)flag(FIELD['s'+i+'max'],SOURCE_TH[i]+': “กู้ได้สูงสุด” ต้องไม่น้อยกว่า “ต้องกู้อย่างน้อย”');});
+ return error;
+}
+function planCard(r){
+ if(!r)return '<div class="bad">✕ ไม่มีแผนที่ทำได้</div>';
+ return '<div class="cost">ต้นทุน <strong>'+fmt(r.cost)+'</strong> ล้านบาท</div><ul class="checks">'+SCEN_TH.map((s,i)=>{const h=minOf(r.headroom[i]);return short(h)?'<li class="bad">✕ '+s+': ต่ำกว่าขั้นต่ำ '+fmt(-h)+'</li>':'<li><span class="good">✓</span> '+s+': เงินสดพอ</li>';}).join('')+'</ul>';
+}
+function verdict(){
+ const b=results.base,r=results.robust;
+ if(!current)return '<div class="alert"><b>ไม่มีแผนที่ทำให้เงินสดพอตามเงื่อนไขนี้</b><br>ลองเพิ่ม “กู้ได้สูงสุด” ลดเงินสดขั้นต่ำ หรือลดเงินออก'+(b?' หรือเลือกแผนประหยัด ซึ่งยังทำได้ในสถานการณ์ปกติ':'')+'</div>';
+ if(!r)return '<p class="verdict bad">ไม่มีแผนปลอดภัยที่ทำได้ แผนประหยัดนี้จึงรองรับได้ไม่ครบทุกสถานการณ์</p>';
+ const worst=minOf(b.headroom);
+ if(!short(worst))return '<p class="verdict">แผนประหยัดก็ผ่านทุกสถานการณ์อยู่แล้ว จึงไม่ต้องจ่ายเพิ่มเพื่อความปลอดภัย</p>';
+ return '<p class="verdict">แผนปลอดภัยแพงกว่า <b>'+fmt(r.cost-b.cost)+' ล้านบาท</b> แลกกับการปิดช่องที่เงินสดอาจต่ำกว่าขั้นต่ำถึง <b>'+fmt(-worst)+' ล้านบาท</b></p>';
+}
+function chart(){
+ const r=current;if(!r)return;
+ const W=$('chart').clientWidth||720,narrow=W<480,H=280,L=48,R=narrow?20:104,T=14,B=30,series=[...r.cash,d.buffers],all=series.flat();
+ const hi=Math.max(1,...all),lo=Math.min(0,...all),raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(k=>k*p).find(k=>k>=raw),y0=Math.floor(lo/step)*step,y1=Math.ceil(hi/step)*step;
+ const x=i=>L+12+i*(W-L-R-12)/4,y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+ let g='';
+ for(let k=0;k<=Math.round((y1-y0)/step);k++){const v=y0+k*step;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-9?'#8a9ba6':'#e2e9ed')+'"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(+v.toPrecision(6)).toLocaleString('en-US')+'</text>';}
+ d.periods.forEach((t,i)=>g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+(narrow&&t?'ด.'+t:month(t))+'</text>');
+ g+='<line id="cross" y1="'+T+'" y2="'+(H-B)+'" stroke="#8a9ba6" visibility="hidden"/>';
+ const path=a=>a.map((v,j)=>x(j)+','+y(v)).join(' ');
+ g+='<polyline points="'+path(d.buffers)+'" fill="none" stroke="#566875" stroke-width="2" stroke-dasharray="6 5"/>';
+ r.cash.forEach((a,i)=>{g+='<polyline points="'+path(a)+'" fill="none" stroke="'+COLORS[i]+'" stroke-width="2"/>';a.forEach((v,j)=>g+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4.5" fill="'+COLORS[i]+'" stroke="#fff" stroke-width="2"/>');});
+ r.cash.forEach((a,i)=>a.forEach((v,j)=>{if(short(r.headroom[i][j]))g+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="8" fill="none" stroke="var(--bad)" stroke-width="2"/>';}));
+ const ends=[...SCEN_TH,'ขั้นต่ำ'].map((s,i)=>({s,y:y(series[i][4])})).sort((a,b)=>a.y-b.y);
+ ends.forEach((e,i)=>{if(i)e.y=Math.max(e.y,ends[i-1].y+17);});
+ const over=Math.max(0,ends[3].y-(H-B));
+ if(!narrow)ends.forEach(e=>g+='<text x="'+(x(4)+14)+'" y="'+(e.y-over+4)+'" >'+e.s+'</text>');
+ $('chart').innerHTML='<svg role="img" aria-label="เงินสดคงเหลือแต่ละงวดใน 3 สถานการณ์ เทียบกับเงินสดขั้นต่ำ ดูตัวเลขได้ในตารางละเอียด" viewBox="0 0 '+W+' '+H+'" height="'+H+'" font-size="13" fill="#566875">'+g+'</svg>';
+ $('plot').onpointerleave=()=>{$('tip').hidden=true;$('cross').setAttribute('visibility','hidden');};
+ $('plot').onpointermove=$('plot').onpointerdown=e=>{
+  const px=e.clientX-$('plot').getBoundingClientRect().left,j=Math.max(0,Math.min(4,Math.round((px-x(0))/(x(1)-x(0))))),tip=$('tip');
+  $('cross').setAttribute('x1',x(j));$('cross').setAttribute('x2',x(j));$('cross').setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+month(d.periods[j])+'</b>'+SCEN_TH.map((s,i)=>'<div><span>'+s+'</span><b class="'+(short(r.headroom[i][j])?'bad':'')+'">'+fmt(r.cash[i][j])+'</b></div>').join('')+'<div><span>ขั้นต่ำ</span><b>'+fmt(d.buffers[j])+'</b></div>';
+  tip.hidden=false;tip.style.left=Math.max(0,x(j)+(j>2?-tip.offsetWidth-14:14))+'px';
+ };
 }
 function render(){
- const r=current,mode=$('mode').value;
- const clear=()=>['plan','chart','cash','flow','kpis'].forEach(id=>$(id).innerHTML='');
+ const r=current,f3=v=>fmt(v,3),hr=v=>short(v)?'<span class="bad">'+f3(v)+'</span>':f3(v);
+ $('cardBase').innerHTML=planCard(results.base);$('cardRobust').innerHTML=planCard(results.robust);
+ $('status').innerHTML=verdict();
+ $('results').hidden=!r;
  $('copy').disabled=$('auditCopy').disabled=$('export').disabled=!r;
- const base=results.base,rob=results.robust;
- $('compare').innerHTML=makeTable(['Alternative','12M cost','Worst headroom (all stress)','M12 debt outstanding'],['base','robust'].map(k=>{const a=results[k];return [k==='base'?'Base only':'Robust',...(a?[fmt(a.cost),colored(Math.min(...a.headroom.flat())),fmt(a.remaining)]:['Infeasible','—','—'])];}));
- if(!r){clear();$('status').innerHTML='<div class="notice badnotice"><b>Infeasible:</b> ไม่มีแผนที่ผ่านทุกข้อจำกัดใน mode นี้ — ปรับวงเงิน วันเบิก (รุ่นถัดไป) หรือสมมติฐานแล้วคำนวณใหม่</div>';return;}
- $('status').innerHTML='<div class="notice"><b>Optimal — '+(mode==='robust'?'Robust (all 3 scenarios)':'Base only')+'</b> · ผ่านข้อจำกัดที่เลือก (อาจมี stress breach ใน Base mode)'+(base&&rob?' · Robust premium '+fmt(rob.cost-base.cost)+' MB':'')+'</div>';
- const worst=Math.min(...(mode==='base'?[r.headroom[0]]:r.headroom).flat()),money=v=>fmt(v);
- $('kpis').innerHTML=[['12M funding cost',money(r.cost)],['Total gross draws',money(r.funded)],['Minimum selected headroom',money(worst)],['Outstanding at M12',money(r.remaining)]].map(([k,v])=>'<div class="kpi"><span class="sub">'+k+'</span><b>'+v+'</b><small>THB million</small></div>').join('');
- $('plan').innerHTML=makeTable(['Source','Gross draw','Net draw','Fee','12M interest','12M cost','Unused limit','M12 principal'],d.sources.map((s,i)=>[s.name,fmt(r.x[i]),fmt(r.x[i]-r.fees[i]),fmt(r.fees[i]),fmt(r.accrued[i]),fmt(r.fees[i]+r.accrued[i]),fmt(s.max-r.x[i]),fmt(s.maturity>12?r.x[i]:0)]));
- chart(r);
- const periods=d.periods.map(t=>'M'+t);
- $('cash').innerHTML=makeTable(['Balance / headroom',...periods,'Min headroom'],[['Required buffer',...d.buffers.map(v=>fmt(v)),'—'],...d.scenarios.flatMap((z,i)=>[[z.name,...r.cash[i].map(v=>fmt(v)),colored(Math.min(...r.headroom[i]))],[z.name+' headroom',...r.headroom[i].map(colored),'—']])]);
- const m=build(d);
- $('flow').innerHTML=makeTable(['Financing cash flow',...periods],d.sources.map((s,j)=>[s.name,...m.F.map(row=>fmt(row[j]*r.x[j]))]).concat([['Net financing CF',...r.financing.map(v=>fmt(v))],['Cumulative funding CF',...r.financing.map((_,i)=>fmt(r.financing.slice(0,i+1).reduce((a,b)=>a+b,0)))]]));
+ $('live').className=r?'':'bad';
+ $('live').textContent=r?'ผลล่าสุด: กู้รวม '+fmt(r.funded)+' ต้นทุน '+fmt(r.cost)+' ล้านบาท':'ไม่มีแผนที่ทำให้เงินสดพอตามเงื่อนไขนี้';
+ if(!r){$('tables').innerHTML='<p class="sub">ยังไม่มีแผนให้แสดง</p>';return;}
+ $('planTitle').textContent=mode==='robust'?'แผนปลอดภัย: กู้ตามนี้':'แผนประหยัด: กู้ตามนี้';
+ $('kpis').innerHTML=[['กู้รวม',r.funded],['ต้นทุนใน 12 เดือน',r.cost],['หนี้คงค้างหลังเดือน 12',r.remaining]].map(([k,v])=>'<div><span>'+k+'</span><b>'+fmt(v)+'</b> <small>ล้านบาท</small></div>').join('');
+ $('sources').innerHTML=d.sources.map((s,i)=>{const v=r.x[i],off=v<0.05;return '<div class="src'+(off?' off':'')+'"><div><b>'+SOURCE_TH[i]+'</b><small>เบิก'+month(s.draw)+' คืน'+month(s.maturity)+'</small></div><div class="use"><div class="meter"><i style="width:'+(s.max?Math.min(100,v/s.max*100):0)+'%"></i></div><small>'+(off?'ไม่ต้องใช้ (วงเงิน '+fmt(s.max,0)+')':'ใช้ '+fmt(v/s.max*100,0)+'% ของวงเงิน '+fmt(s.max,0))+'</small></div><div class="amt">'+fmt(v)+'<small>ต้นทุน '+fmt(r.fees[i]+r.accrued[i])+'</small></div></div>';}).join('');
+ const bad=SCEN_TH.filter((_,i)=>short(minOf(r.headroom[i])));
+ $('cashNote').innerHTML=bad.length?'<span class="bad">เงินสดต่ำกว่าขั้นต่ำในสถานการณ์'+bad.join(' และ')+'</span> ดูจุดที่มีวงแดง':'พอทุกงวดในทั้งสามสถานการณ์ เส้นไม่ลงต่ำกว่าเส้นประเงินสดขั้นต่ำ';
+ $('legend').innerHTML=SCEN_TH.map((s,i)=>'<span><i style="border-color:'+COLORS[i]+'"></i>'+s+'</span>').join('')+'<span><i style="border-top:2px dashed #566875"></i>เงินสดขั้นต่ำ</span>';
+ $('tip').hidden=true;chart();
+ const periods=d.periods.map(month),m=build(d);
+ $('tables').innerHTML='<h3>แผนกู้และต้นทุน</h3>'+table(['แหล่งเงิน','ยอดกู้','รับจริงหลังหักค่าธรรมเนียม','ค่าธรรมเนียม','ดอกเบี้ย 12 เดือน','ต้นทุนรวม','วงเงินเหลือ','ค้างหลังเดือน 12'],d.sources.map((s,i)=>[SOURCE_TH[i],f3(r.x[i]),f3(r.x[i]-r.fees[i]),f3(r.fees[i]),f3(r.accrued[i]),f3(r.fees[i]+r.accrued[i]),f3(s.max-r.x[i]),f3(s.maturity>12?r.x[i]:0)]))
+ +'<h3>เงินสดคงเหลือ</h3>'+table(['สถานการณ์',...periods],[...SCEN_TH.map((s,i)=>[s,...r.cash[i].map(f3)]),['เงินสดขั้นต่ำ',...d.buffers.map(f3)]])
+ +'<h3>ส่วนที่เกินเงินสดขั้นต่ำ (headroom)</h3>'+table(['สถานการณ์',...periods],SCEN_TH.map((s,i)=>[s,...r.headroom[i].map(hr)]))
+ +'<h3>เงินรับจ่ายจากการกู้</h3>'+table(['แหล่งเงิน',...periods],[...d.sources.map((_,j)=>[SOURCE_TH[j],...m.F.map(row=>f3(row[j]*r.x[j]))]),['สุทธิ',...r.financing.map(f3)],['สุทธิสะสม',...r.financing.map((_,i)=>f3(r.financing.slice(0,i+1).reduce((a,b)=>a+b,0)))]]);
 }
-function run(){try{takeInputs();results={base:optimize(d,'base'),robust:optimize(d,'robust')};current=results[$('mode').value];render();}catch(e){current=null;results=null;$('status').innerHTML='<div class="notice badnotice"></div>';$('status').firstChild.textContent=e.message;['plan','chart','cash','flow','compare','kpis'].forEach(id=>$(id).innerHTML='');$('copy').disabled=$('auditCopy').disabled=$('export').disabled=true;}}
-$('solve').onclick=run;$('mode').onchange=()=>results?(current=results[$('mode').value],render()):run();$('reset').onclick=()=>{d=JSON.parse(JSON.stringify(DEFAULT));$('mode').value='robust';makeInputs();run();};
-$('copy').onclick=async()=>{if(!current)return;const t=current.x.map(v=>v.toFixed(12)).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy plan for Excel',1200);}catch{prompt('Copy 4 values into Excel Model!C8:C11',t);}};
-$('auditCopy').onclick=async()=>{if(!current)return;const r=current;const mode=$('mode').value;const values=[r.cost,r.funded,r.remaining,Math.min(...(mode==='base'?[r.headroom[0]]:r.headroom).flat()),r.financing.reduce((a,b)=>a+b,0)];const t=values.map(v=>v.toFixed(12)).join('\n');try{await navigator.clipboard.writeText(t);$('auditCopy').textContent='Copied';setTimeout(()=>$('auditCopy').textContent='Copy audit values',1200);}catch{prompt('Copy 5 values into Excel Audit!C8:C12',t);}};
-$('export').onclick=()=>{if(!current)return;const r=current;const rows=[['Mode',$('mode').value],['Unit','THB million'],['12M cost',r.cost],['Gross draws',r.funded],['M12 outstanding',r.remaining],['Selected minimum headroom',Math.min(...($('mode').value==='base'?[r.headroom[0]]:r.headroom).flat())],['Cumulative funding at M12',r.financing.reduce((a,b)=>a+b,0)],['Source','Gross draw','Net draw','Fee','12M interest'],...d.sources.map((s,i)=>[s.name,r.x[i],r.x[i]-r.fees[i],r.fees[i],r.accrued[i]]),['Cash balance',...d.periods.map(v=>'M'+v)],['Buffer',...d.buffers],...d.scenarios.map((s,i)=>[s.name,...r.cash[i]]),['Headroom',...d.periods.map(v=>'M'+v)],...d.scenarios.map((s,i)=>[s.name,...r.headroom[i]])];const b=new Blob([rows.map(a=>a.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='funding_results.csv';a.click();URL.revokeObjectURL(a.href);};
+function run(){
+ const error=readInputs();
+ $('results').className=$('plans').className=error?'stale':'';$('plans').className+=' choices';
+ if(error){
+  current=results=null;$('copy').disabled=$('auditCopy').disabled=$('export').disabled=true;
+  $('live').className='bad';$('live').textContent=error;$('tables').innerHTML='<p class="sub">แก้ตัวเลขให้ครบก่อน</p>';
+  $('status').innerHTML='<div class="alert">'+error+'<br>ผลที่จางอยู่ยังเป็นของตัวเลขชุดก่อน</div>';return;
+ }
+ results={base:optimize(d,'base'),robust:optimize(d,'robust')};current=results[mode];render();
+}
+function setMode(m){mode=m;run();}
+$('inputs').oninput=run;
+$('modeRobust').onchange=()=>setMode('robust');$('modeBase').onchange=()=>setMode('base');
+$('tabs').onclick=e=>{const n=e.target.dataset.scenario;if(n!==undefined){showScenario(+n);$('tabs').children[n].focus();}};
+$('reset').onclick=()=>{d=copyOf(DEFAULT);makeInputs();run();};
+async function copyText(id,values,where){const t=values.map(v=>v.toFixed(12)).join('\n'),label=$(id).textContent;try{await navigator.clipboard.writeText(t);$(id).textContent='คัดลอกแล้ว';$(id).disabled=true;setTimeout(()=>{$(id).textContent=label;$(id).disabled=!current;},1200);}catch{prompt('คัดลอกค่าไปวางที่ '+where,t);}}
+$('copy').onclick=()=>current&&copyText('copy',current.x,'Model!C8:C11');
+$('auditCopy').onclick=()=>current&&copyText('auditCopy',[current.cost,current.funded,current.remaining,selectedHeadroom(current),current.financing.reduce((a,b)=>a+b,0)],'Audit!C8:C12');
+$('export').onclick=()=>{if(!current)return;const r=current;const rows=[['Mode',mode],['Unit','THB million'],['12M cost',r.cost],['Gross draws',r.funded],['M12 outstanding',r.remaining],['Selected minimum headroom',selectedHeadroom(r)],['Cumulative funding at M12',r.financing.reduce((a,b)=>a+b,0)],['Source','Gross draw','Net draw','Fee','12M interest'],...d.sources.map((s,i)=>[s.name,r.x[i],r.x[i]-r.fees[i],r.fees[i],r.accrued[i]]),['Cash balance',...d.periods.map(v=>'M'+v)],['Buffer',...d.buffers],...d.scenarios.map((s,i)=>[s.name,...r.cash[i]]),['Headroom',...d.periods.map(v=>'M'+v)],...d.scenarios.map((s,i)=>[s.name,...r.headroom[i]])];const b=new Blob([rows.map(a=>a.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='funding_results.csv';a.click();URL.revokeObjectURL(a.href);};
+window.onresize=chart;
 makeInputs();run();
 </script></body></html>
