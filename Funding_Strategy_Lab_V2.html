@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Funding Strategy Lab V2</title>
+<style>
+:root{--ink:#1c2f3d;--muted:#566875;--line:#d5dfe5;--bg:#eef3f5;--card:#fff;--accent:#126b87;--tint:#e6f1f5;--good:#08695e;--bad:#b0302e;--badbg:#fdeeec;--s0:#2a78d6;--s1:#1baf7a;--s2:#eda100;--s3:#4a3aa7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 "Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:auto;padding:0 24px}
+header.wrap{padding-top:28px;padding-bottom:20px}.jump{display:none}h1{margin:0;font-size:28px;line-height:1.4;text-wrap:balance}header p{margin:4px 0 0;color:var(--muted);text-wrap:pretty}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;align-items:start;padding-bottom:32px}
+section,.panel,.more>details{background:var(--card);border:1px solid var(--line);border-radius:10px}
+section{padding:22px 24px;margin-bottom:16px}
+h2{font-size:20px;line-height:1.45;margin:0 0 4px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+input,button{font:inherit}button{cursor:pointer;border:1px solid #b5c5ce;border-radius:7px;padding:7px 14px;background:#fff;color:var(--ink);font-weight:600}button:hover{background:var(--tint)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #5fb0cb;outline-offset:2px}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;padding:0;margin:0}
+.choice{position:relative;display:block;border:2px solid var(--line);border-radius:9px;padding:14px 16px;cursor:pointer}.choice:hover{border-color:#8fb6c5}.choice:has(input:checked){border-color:var(--accent);background:var(--tint)}.choice:has(:focus-visible){outline:3px solid #5fb0cb;outline-offset:2px}
+.choice input{accent-color:var(--accent);width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px}.choice b{font-size:17px}.choice p{margin:2px 0 10px;font-size:14px;color:var(--muted)}
+.cost{font-size:15px}.cost strong{font-size:22px}.checks{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.verdict{margin:14px 0 0}.alert{background:var(--badbg);color:var(--ink);border-radius:8px;padding:12px 16px;margin:14px 0 0}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:12px 0 8px}.totals span{display:block;font-size:14px;color:var(--muted)}.totals b{font-size:26px;line-height:1.35}.totals small{font-size:14px;color:var(--muted)}
+.meter{height:10px;background:#dfe8ec;border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
+.legend{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.plot{position:relative}svg{display:block;width:100%}.tip{position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid #b5c5ce;border-radius:7px;padding:8px 12px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 3px 10px #1c2f3d22}.tip div{display:flex;justify-content:space-between;gap:16px}
+.stale{opacity:.4}
+.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.phead{position:sticky;top:0;z-index:1;background:#fff;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.phead .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.phead h2{margin:0}.phead button{font-size:14px;padding:4px 10px}
+#live{font-size:14px;margin:4px 0 0;color:var(--muted)}#live.bad{color:var(--bad)}
+summary{cursor:pointer;font-weight:600}.panel details{border-bottom:1px solid var(--line);padding:12px 18px}.panel details:last-child{border:0}.panel .sub{margin:4px 0 10px}
+.panel select,.cmp select,.cmp input{width:100%;min-width:0;background:#f7fbfc;border:1px solid #a9bcc6;border-radius:6px;padding:6px 8px;color:var(--ink);font:inherit}.cmp{display:grid;grid-template-columns:110px 1fr 1fr;gap:12px;font-size:14px;color:var(--muted);margin-bottom:12px}.panel input[type=checkbox]{width:18px;height:18px;margin:0 6px 0 0;vertical-align:-3px;accent-color:var(--accent)}.checksrow{grid-column:1/-1;color:var(--ink);font-size:14px}.checksrow label{margin-right:14px}h3{font-size:16px;margin:20px 0 6px}.legend .box{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.panel input{width:100%;min-width:0;text-align:right;background:#f7fbfc;border:1px solid #a9bcc6;border-radius:6px;padding:6px 8px;color:var(--ink)}.panel input[aria-invalid=true]{border:2px solid var(--bad);background:var(--badbg)}
+.field{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:10px}.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:13px;color:var(--muted)}.five input{padding:6px 4px}.lbl{margin:14px 0 4px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.tabs button{flex:1 1 auto;font-size:14px;padding:6px 8px}.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.months{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;color:var(--muted);padding-bottom:14px}.srcname{font-weight:600;margin:0}
+.more>details{padding:13px 24px;margin-bottom:10px}.more h3{font-size:16px;margin:18px 0 6px}.more li{margin-bottom:6px}.more ol,.more ul{padding-left:22px;max-width:75ch}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{border-bottom:1px solid var(--line);text-align:right;padding:7px 10px}th{color:var(--muted);font-weight:600}td:first-child,th:first-child{text-align:left}
+footer{font-size:14px;color:var(--muted);}footer.wrap{padding-bottom:28px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}.jump{display:inline-block;margin-top:8px;color:var(--accent);font-weight:600}}
+@media(max-width:600px){.wrap{padding-left:14px;padding-right:14px}h1{font-size:23px}section{padding:16px}.choices{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}.totals{gap:10px}.totals b{font-size:21px;display:block}.totals{align-items:end}.totals span{line-height:1.4}.more>details{padding:12px 16px}}
+</style></head><body>
+<header class="wrap"><h1>ควรกู้สั้นแล้วรีไฟแนนซ์ หรือกู้ยาวตั้งแต่วันนี้</h1><p>Funding Strategy Lab V2 วางแผนกู้ ต่ออายุ และรีไฟแนนซ์หลายงวด พร้อมทดสอบกรณีต่ออายุไม่ได้ ตัวเลขทั้งหมดเป็นข้อมูลสมมติ หน่วยล้านบาท · <a href="Funding_Strategy_Lab.html">เปิดรุ่น V1</a></p><a class="jump" href="#inputs">ไปที่ช่องปรับตัวเลข ↓</a></header>
+<div class="wrap layout"><main>
+<section><h2>เลือกแผนที่ต้องการ</h2><p class="sub">ตัดสินใจวันนี้เหมือนกันทุกสถานการณ์ แล้วปรับแผนได้เมื่อเห็นเหตุการณ์จริงเท่านั้น</p>
+<fieldset class="choices" id="plans" aria-label="เลือกแผน">
+<label class="choice"><input type="radio" name="mode" id="modeRobust" checked><b>แผนปลอดภัย</b><p>ผ่านทุกสถานการณ์ และต้นทุนกรณีแพงที่สุดต่ำที่สุด (Robust)</p><div id="cardRobust"></div></label>
+<label class="choice"><input type="radio" name="mode" id="modeBase"><b>แผนประหยัด</b><p>ถูกที่สุดถ้าทุกอย่างเป็นปกติ (Base only)</p><div id="cardBase"></div></label>
+</fieldset><div id="status"></div></section>
+<div id="results">
+<section><h2 id="planTitle"></h2><p class="sub">เลือกสถานการณ์เพื่อดูว่าแผนนี้กู้และคืนอย่างไร</p><div class="tabs" id="view"></div><div class="totals" id="kpis"></div>
+<h3>เบิกกู้และคืนเงินต้น</h3><div class="legend" id="flowLegend"></div><div class="plot" id="flowPlot"><div id="flowChart"></div><div class="tip" id="flowTip" hidden></div></div>
+<h3>การรีไฟแนนซ์</h3><div id="refi"></div></section>
+<section><h2>เงินสดคงเหลือพอไหม</h2><p class="sub" id="cashNote"></p><div class="legend"><span><i style="border-color:var(--accent)"></i>สถานการณ์ที่เลือก</span><span><i style="border-color:#b9c6cd"></i>สถานการณ์อื่น</span><span><i style="border-top:2px dashed #566875"></i>เงินสดขั้นต่ำ</span></div><div class="plot" id="cashPlot"><div id="cashChart"></div><div class="tip" id="cashTip" hidden></div></div></section>
+</div>
+<section id="choice"><h2>เทียบสองทาง: กู้ยาวเลย หรือกู้สั้นแล้วรีไฟแนนซ์</h2><p class="sub">คิดเฉพาะต้นทุนเงินกู้ก้อนนี้ แยกจากแผนด้านบน</p><div class="cmp"><label>ยอดกู้ (ล้านบาท)<input id="cmpAmount" type="number" min="0" step="any" value="100"></label><label>ทาง B เริ่มจาก<select id="cmpShort"></select></label><label>ทาง A และปลายทางของ B<select id="cmpLong"></select></label></div><div id="cmpOut"></div></section>
+<div class="more">
+<details><summary>ตารางตัวเลขละเอียด</summary><div id="tables"></div></details>
+<details><summary>ส่งออกและตรวจทานกับ Excel</summary><div class="toolbar"><button id="copy">คัดลอกข้อมูลทั้งหมด</button><button id="export">ดาวน์โหลด CSV</button></div>
+<ol><li>เปิด Funding_Optimization_Verifier_V2.xlsx ไปที่ชีต Web</li><li>กด “คัดลอกข้อมูลทั้งหมด” แล้ววางที่ Web!A1 ครั้งเดียว ทั้งข้อมูลตั้งต้น แผน และผลลัพธ์</li><li>ดูผลที่ชีต Audit ซึ่งคำนวณใหม่ด้วยสูตร Excel ทั้งหมด</li></ol><p class="sub">Excel ตรวจกระแสเงินสด วงเงิน ต้นทุน และ IRR ของแผน แต่ไม่ได้พิสูจน์ว่าเป็นแผนที่ถูกที่สุด ส่วนนั้นตรวจด้วย SciPy HiGHS ใน test_reference_v2.py</p></details>
+<details><summary>วิธีคำนวณและข้อจำกัด</summary><ul>
+<li><b>ไม่ใช้ข้อมูลอนาคต</b> สถานการณ์ที่ข้อมูลยังเหมือนกันทุกอย่างจนถึงงวดนั้น ต้องใช้การตัดสินใจเดียวกัน แต่ละงวดตัดสินใจหลังเห็นเงินเข้าออกและภาวะตลาดของงวดนั้น</li>
+<li><b>แผนประหยัด</b> ถูกที่สุดในสถานการณ์ปกติ เมื่อเกิดเหตุการณ์อื่นจึงค่อยแก้ให้ดีที่สุดเท่าที่ยังทำได้</li>
+<li><b>ต่ออายุได้ (%)</b> ใช้กับแหล่งที่เปิดให้ต่ออายุและไม่ผูกพันวงเงิน ถ้าต่ำกว่า 100% ผู้ให้กู้รายนั้นจะไม่ให้เงินใหม่ด้วย</li>
+<li><b>วงเงินใหม่ที่ได้ (%)</b> คือสัดส่วนของวงเงินที่เบิกใหม่ได้ต่องวดจากแหล่งที่ไม่ผูกพัน</li>
+<li><b>วงเงินผูกพัน (committed)</b> เบิกได้เสมอในช่วงที่กำหนด แต่ยังโดนดอกเบี้ยที่เปลี่ยนไป โมเดลยังไม่คิดค่าธรรมเนียมวงเงินที่ไม่ได้ใช้</li>
+<li><b>ดอกเบี้ย</b> คงที่ตั้งแต่วันเบิก ดอกเบี้ยที่เปลี่ยนมีผลกับเงินที่เบิกหรือต่ออายุหลังจากนั้น</li>
+<li><b>ต้นทุน</b> คือค่าธรรมเนียมทั้งหมดบวกดอกเบี้ยที่เกิดภายในช่วงที่ประเมิน ค่าธรรมเนียมหุ้นกู้คิดเต็มในงวดที่ออก ไม่เฉลี่ยตามอายุ</li>
+<li><b>ต้นทุนเฉลี่ยต่อปี (simple)</b> คือต้นทุนหารด้วยเงินต้นคงค้างถ่วงเวลา</li>
+<li><b>ต้นทุนต่อปีแบบ IRR</b> สมมติปิดหนี้ที่เหลือด้วยเงินต้นบวกดอกเบี้ยค้างจ่าย ณ วันสิ้นสุดช่วงประเมิน เพื่อเทียบทุกแผนบนช่วงเวลาเดียวกัน</li>
+<li><b>สิ่งที่ไม่ได้คิด</b> ความน่าจะเป็นของแต่ละสถานการณ์ การคืนก่อนกำหนดหรือทยอยคืน ขนาดขั้นต่ำต่อดีล ภาษี หลักประกัน ผลตอบแทนเงินสด และความเสี่ยงระหว่างงวด</li></ul></details>
+</div></main>
+<aside class="panel" id="inputs" aria-label="ปรับตัวเลข"><div class="phead"><div class="row"><h2>ปรับตัวเลข</h2><button id="reset">คืนค่าตัวอย่าง</button></div><p id="live" aria-live="polite"></p></div>
+<details open><summary>เงินสดและช่วงประเมิน</summary><div class="field lbl"><label for="horizon">ช่วงประเมิน</label><select id="horizon"></select></div><div class="field lbl"><label for="opening">เงินสดตั้งต้น</label><input id="opening" type="number" min="0" step="any"></div><p class="lbl">เงินสดขั้นต่ำที่ต้องมีในแต่ละงวด</p><div class="five" id="bufInputs"></div></details>
+<details open><summary>สถานการณ์</summary><p class="sub">ภาวะตลาดและเงินเข้าออกของธุรกิจในแต่ละงวด ไม่รวมเงินกู้</p><div class="tabs" id="tabs"></div><div id="cfInputs"></div></details>
+<details><summary>เงื่อนไขแหล่งเงินกู้</summary><div id="sourceInputs"></div></details>
+</aside></div>
+<footer class="wrap">โปรเจกต์เพื่อการศึกษา ใช้ข้อมูลสมมติเท่านั้น ไม่ใช่คำแนะนำทางการเงิน</footer>
+<script>
+const DEFAULT={
+  "horizon": 24,
+  "opening": 200,
+  "periods": [0,3,6,9,12,15,18,21,24],
+  "buffers": [100,100,100,100,100,100,100,100,100],
+  "sources": [
+    {"name":"Commercial Paper","tenor":3,"rate":2.2,"fee":0.2,"rollover":true,"rolloverFee":0.1,"coupon":0,"committed":false,"drawFrom":0,"drawTo":24,"max":350},
+    {"name":"Bank term loan","tenor":12,"rate":2.7,"fee":0.1,"rollover":true,"rolloverFee":0.05,"coupon":0,"committed":false,"drawFrom":0,"drawTo":24,"max":300},
+    {"name":"Fixed-rate bond","tenor":36,"rate":3.0,"fee":0.3,"rollover":false,"rolloverFee":0,"coupon":12,"committed":false,"drawFrom":0,"drawTo":24,"max":600},
+    {"name":"Committed term loan","tenor":12,"rate":3.25,"fee":0.1,"rollover":false,"rolloverFee":0,"coupon":0,"committed":true,"drawFrom":6,"drawTo":24,"max":300}
+  ],
+  "scenarios": [
+    {"name":"Base","from":0,"to":0,"rollover":100,"availability":100,"rateShift":0,"inflows":[250,80,50,0,200,60,60,60,60],"outflows":[1150,0,0,0,0,0,0,0,0]},
+    {"name":"Liquidity stress","from":0,"to":0,"rollover":100,"availability":100,"rateShift":0,"inflows":[250,80,50,0,150,60,60,60,60],"outflows":[1150,0,0,80,0,0,0,0,0]},
+    {"name":"Rollover failure","from":3,"to":12,"rollover":0,"availability":25,"rateShift":0.5,"inflows":[250,80,50,0,200,60,60,60,60],"outflows":[1150,0,0,0,0,0,0,0,0]},
+    {"name":"Rate shock","from":6,"to":24,"rollover":100,"availability":100,"rateShift":1.5,"inflows":[250,80,50,0,200,60,60,60,60],"outflows":[1150,0,0,0,0,0,0,0,0]},
+    {"name":"Combined stress","from":9,"to":24,"rollover":50,"availability":25,"rateShift":1.5,"inflows":[250,80,50,0,150,60,60,60,60],"outflows":[1150,0,0,80,0,0,0,0,0]}
+  ]
+}
+;
+// V2: multi-period funding with refinancing risk. THB million; rates, fees and market shocks are percentages.
+// A plan is one list of draws per scenario: {i: source, t: month, roll: same-source rollover, amount}.
+const TOL=1e-6;
+function validate(d){
+  const num=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi,step=d.periods[1]-d.periods[0],n=d.periods.length;
+  const need=(ok,msg)=>{if(!ok)throw Error(msg);};
+  need(d.periods.every((t,i)=>t===i*step),'Periods must be evenly spaced from month 0.');
+  need(d.periods.indexOf(d.horizon)>0,'Horizon must be one of the periods after month 0.');
+  need(num(d.opening,0,1e7),'Opening cash must be 0–10,000,000.');
+  need(d.buffers.length===n&&d.buffers.every(v=>num(v,0,1e7)),'Buffers must be 0–10,000,000.');
+  for(const s of d.sources){
+    need(num(s.rate,0,100)&&num(s.fee,0,99)&&num(s.rolloverFee,0,99)&&num(s.max,0,1e7),'Invalid rate, fee or limit: '+s.name);
+    need(Number.isInteger(s.tenor/step)&&s.tenor>0,'Tenor must be a multiple of '+step+' months: '+s.name);
+    need(s.coupon===0||(s.coupon>0&&Number.isInteger(s.coupon/step)&&Number.isInteger(s.tenor/s.coupon)),'Coupon interval must divide the tenor: '+s.name);
+    need(num(s.drawFrom,0,1200)&&num(s.drawTo,0,1200),'Invalid draw window: '+s.name);
+    // A dearer rollover would be relabelled as a new issue by any cost minimizer (the true rule is non-convex).
+    need(!s.rollover||s.rolloverFee<=s.fee,'Rollover fee must not exceed the new-issue fee: '+s.name);
+  }
+  for(const z of d.scenarios){
+    need(z.inflows.length===n&&z.outflows.length===n&&[...z.inflows,...z.outflows].every(v=>num(v,0,1e7)),'Invalid cash flow: '+z.name);
+    need(num(z.from,0,1200)&&num(z.to,0,1200)&&num(z.rollover,0,100)&&num(z.availability,0,100)&&num(z.rateShift,-100,100),'Invalid market shock: '+z.name);
+  }
+}
+const months=d=>d.periods.filter(t=>t<=d.horizon);
+const market=(z,t)=>t>=z.from&&t<=z.to?{roll:z.rollover/100,avail:z.availability/100,shift:z.rateShift}:{roll:1,avail:1,shift:0};
+// Largest new draw the lender allows. A lender that is cutting rollovers lends no new money either,
+// so a failed rollover cannot be disguised as a new issue.
+function newLimit(s,m,t){
+  if(t<s.drawFrom||t>s.drawTo)return 0;
+  if(s.committed)return s.max;
+  return s.rollover&&m.roll<1?0:s.max*m.avail;
+}
+const rollShare=(s,m)=>!s.rollover?0:s.committed?1:m.roll;
+// Per unit of principal: rate is fixed when drawn.
+function terms(d,k,i,t,roll){
+  const s=d.sources[i],rate=Math.max(0,s.rate+market(d.scenarios[k],t).shift)/100,fee=(roll?s.rolloverFee:s.fee)/100,end=t+s.tenor;
+  return {rate,fee,end,interest:rate*(Math.min(d.horizon,end)-t)/12};
+}
+function interestPaid(s,q,t,u){
+  if(u<=t||u>q.end)return 0;
+  return s.coupon?((u-t)%s.coupon===0?q.rate*s.coupon/12:0):(u===q.end?q.rate*s.tenor/12:0);
+}
+const unitFlow=(s,q,t,u)=>(u===t?1-q.fee:0)-(u===q.end?1:0)-interestPaid(s,q,t,u);
+
+// min c.x subject to A.x<=b, x>=0. Two-phase simplex on a condensed dense tableau; null when infeasible.
+function simplex(c,A,b){
+  const n=c.length,m=A.length,w=n+2,R=n+1,T=A.map((a,i)=>{const r=new Float64Array(w);r.set(a);r[n]=-1;r[R]=b[i];return r;});
+  const z=new Float64Array(w),p=new Float64Array(w);z.set(c);p[n]=1;
+  const N=Array.from({length:n+1},(_,j)=>j),B=A.map((_,i)=>n+1+i);
+  const pivot=(r,k)=>{
+    const row=T[r],v=row[k];row[k]=1;for(let j=0;j<w;j++)row[j]/=v;
+    for(const q of [...T,z,p]){if(q===row)continue;const f=q[k];if(f===0)continue;q[k]=0;for(let j=0;j<w;j++)q[j]-=f*row[j];}
+    for(const q of T)if(q[R]<0&&q[R]>-1e-10)q[R]=0;
+    [B[r],N[k]]=[N[k],B[r]];
+  };
+  const run=(obj,phase1)=>{
+    for(let it=0,stall=0;;it++){
+      if(it>50000)throw Error('Solver did not converge.');
+      const bland=stall>60;let k=-1;
+      for(let j=0;j<=n;j++){
+        if(obj[j]>=-1e-9||(!phase1&&N[j]===n))continue;
+        if(k<0||(bland?N[j]<N[k]:obj[j]<obj[k]))k=j;
+      }
+      if(k<0)return;
+      let r=-1,best=Infinity;
+      for(let i=0;i<m;i++){
+        const a=T[i][k];if(a<1e-9)continue;
+        const q=T[i][R]/a;
+        if(q<best-1e-10||(q<best+1e-10&&(phase1&&B[i]===n||(!(phase1&&B[r]===n)&&(bland?B[i]<B[r]:a>T[r][k]))))){best=Math.min(best,q);r=i;}
+      }
+      if(r<0)throw Error('Unbounded model.');
+      stall=best<1e-10?stall+1:0;
+      pivot(r,k);
+    }
+  };
+  let low=-1;for(let i=0;i<m;i++)if(b[i]<0&&(low<0||b[i]<b[low]))low=i;
+  if(low>=0){
+    pivot(low,n);run(p,true);
+    const r=B.indexOf(n);
+    if(r>=0){
+      if(T[r][R]>1e-7)return null;
+      let k=0;for(let j=1;j<=n;j++)if(Math.abs(T[r][j])>Math.abs(T[r][k]))k=j;
+      if(Math.abs(T[r][k])>1e-9)pivot(r,k);
+    }
+  }
+  run(z,false);
+  const x=Array(n).fill(0);B.forEach((v,i)=>{if(v<n)x[v]=T[i][R];});
+  return x;
+}
+
+// Scenario tree: scenarios share one node (and so one decision) while everything observed so far is identical.
+function tree(d,scenarios){
+  const T=months(d),ids={},nodes=[],at=d.scenarios.map(()=>[]);
+  for(const k of scenarios){
+    let seen='';
+    T.forEach((t,j)=>{
+      const z=d.scenarios[k],m=market(z,t);
+      seen+='|'+[z.inflows[j],z.outflows[j],m.roll,m.avail,m.shift];
+      if(!(seen in ids)){ids[seen]=nodes.length;nodes.push({k,j,t});}
+      at[k][j]=ids[seen];
+    });
+  }
+  return {T,nodes,at};
+}
+// fixed: draws already decided on nodes of scenario 0. elastic: allow cash below buffer at a heavy penalty.
+function solve(d,scenarios,{fixed=null,elastic=false}={}){
+  const {T,nodes,at}=tree(d,scenarios),vars=[],byNode=nodes.map(()=>[]);
+  const path=(k,j)=>at[k].slice(0,j+1).flatMap(n=>byNode[n]);
+  const A=[],b=[],add=(terms,rhs)=>{A.push(terms);b.push(rhs);};
+  nodes.forEach(({k,j,t},n)=>d.sources.forEach((s,i)=>{
+    const m=market(d.scenarios[k],t),due=path(k,j).filter(v=>v.i===i&&v.t+s.tenor===t);
+    const make=roll=>{const v={id:vars.length,i,t,roll,n,...terms(d,k,i,t,roll)};vars.push(v);byNode[n].push(v);return v;};
+    const cap=newLimit(s,m,t),own=[];
+    if(cap>0){const v=make(false);own.push(v);if(cap<s.max)add([[v,1]],cap);}
+    if(due.length&&rollShare(s,m)>0){const v=make(true);own.push(v);add([[v,1],...due.map(q=>[q,-rollShare(s,m)])],0);}
+    if(own.length)add(path(k,j).filter(v=>v.i===i&&v.end>t).map(v=>[v,1]),s.max);
+  }));
+  const slack=elastic?nodes.map((_,n)=>({id:vars.length+n})):[];
+  nodes.forEach(({k,j},n)=>{
+    const z=d.scenarios[k];let cash=d.opening;for(let q=0;q<=j;q++)cash+=z.inflows[q]-z.outflows[q];
+    const row=path(k,j).map(v=>[v,-T.slice(0,j+1).reduce((a,u)=>a+unitFlow(d.sources[v.i],v,v.t,u),0)]);
+    if(elastic)row.push([slack[n],-1]);
+    add(row,cash-d.buffers[j]);
+  });
+  const worst={id:vars.length+slack.length},size=worst.id+1,costs=scenarios.map(k=>path(k,T.length-1).map(v=>[v,v.fee+v.interest]));
+  const total=Array(size).fill(0);costs.forEach(r=>r.forEach(([v,c])=>total[v.id]+=c/scenarios.length));
+  const known=Array(size).fill(null);
+  if(fixed)vars.forEach(v=>{if(at[0].includes(v.n)){const f=fixed.find(q=>q.i===v.i&&q.t===v.t&&q.roll===v.roll);known[v.id]=f?f.amount:0;}});
+  const free=known.map((v,i)=>v===null?i:-1).filter(i=>i>=0),column=Array(size).fill(-1);free.forEach((i,j)=>column[i]=j);
+  const minimize=(c,extra=[])=>{
+    const M=[],rhs=[];
+    [...A.map((r,i)=>[r,b[i]]),...extra].forEach(([r,q])=>{
+      const a=Array(free.length).fill(0);let used=false;
+      for(const [v,f] of r)if(known[v.id]===null){a[column[v.id]]+=f;used=true;}else q-=f*known[v.id];
+      if(used){M.push(a);rhs.push(Math.abs(q)<1e-9?0:q);}
+    });
+    const y=simplex(free.map(i=>c[i]),M,rhs);
+    return y&&known.map((v,i)=>v===null?y[column[i]]:v);
+  };
+  let x;
+  if(elastic){
+    // 100 per unit of shortfall dwarfs any funding cost, so shortfall is minimized first and cost second.
+    slack.forEach(v=>total[v.id]=100);x=minimize(total);
+  }else{
+    const c=Array(size).fill(0);c[worst.id]=1;
+    const caps=q=>costs.map(r=>q===null?[[...r,[worst,-1]],0]:[r,q]);
+    x=minimize(c,caps(null));
+    // Many plans can share the lowest worst-case cost; among them take the lowest average cost.
+    if(x&&scenarios.length>1)x=minimize(total,caps(x[worst.id]+1e-9))||x;
+  }
+  if(!x)return null;
+  return d.scenarios.map((_,k)=>at[k].flatMap(n=>byNode[n]).filter(v=>x[v.id]>1e-7).map(v=>({i:v.i,t:v.t,roll:v.roll,amount:x[v.id]})));
+}
+
+// Effective annual rate that brings the borrower's cash flows to zero; null when there is no borrowing.
+function effectiveAnnual(T,flows){
+  const end=T[T.length-1],f=r=>flows.reduce((a,v,j)=>a+v*(1+r)**((end-T[j])/12),0);
+  let lo=-0.99,hi=10;
+  if(!flows.some(v=>v>TOL)||f(lo)>=0||f(hi)<=0)return null;
+  for(let q=0;q<100;q++){const mid=(lo+hi)/2;if(f(mid)<0)lo=mid;else hi=mid;}
+  return (lo+hi)/2;
+}
+// All reported numbers come from here, recomputed from the draws alone.
+function evaluateScenario(d,k,draws){
+  const T=months(d),z=d.scenarios[k],list=draws.map(v=>({...v,...terms(d,k,v.i,v.t,v.roll)}));
+  const sum=f=>list.reduce((a,v)=>a+v.amount*f(v),0);
+  const financing=T.map(u=>sum(v=>unitFlow(d.sources[v.i],v,v.t,u)));
+  let run=d.opening;const cash=T.map((_,j)=>run+=z.inflows[j]-z.outflows[j]+financing[j]);
+  const headroom=cash.map((v,j)=>v-d.buffers[j]);
+  const drawn=T.map(u=>d.sources.map((_,i)=>sum(v=>v.t===u&&v.i===i?1:0)));
+  const repaid=T.map(u=>d.sources.map((_,i)=>sum(v=>v.end===u&&v.i===i?1:0)));
+  const outstanding=T.map(u=>d.sources.map((_,i)=>sum(v=>v.i===i&&v.t<=u&&v.end>u?1:0)));
+  const add=a=>a.reduce((p,q)=>p+q,0);
+  // Refinancing = new borrowing in the same bucket as a principal repayment.
+  const refinancing=T.map((t,j)=>{
+    const due=add(repaid[j]),raised=add(drawn[j]),refinanced=Math.min(due,raised);
+    return {t,due,rolled:sum(v=>v.t===t&&v.roll?1:0),refinanced,fromCash:due-refinanced,fee:raised>TOL?sum(v=>v.t===t?v.fee:0)*refinanced/raised:0};
+  }).filter(e=>e.due>TOL);
+  const fees=sum(v=>v.fee),interest=sum(v=>v.interest),cost=fees+interest,years=sum(v=>(Math.min(d.horizon,v.end)-v.t)/12);
+  const paid=sum(v=>T.reduce((a,u)=>a+interestPaid(d.sources[v.i],v,v.t,u),0));
+  // At the horizon, remaining debt is valued at principal plus accrued unpaid interest for every strategy alike.
+  const settled=financing.map((v,j)=>j===T.length-1?v-add(outstanding[j])-(interest-paid):v);
+  const later={};
+  list.forEach(v=>{if(v.end>d.horizon)for(let u=d.horizon+1;u<=v.end;u++){const i=interestPaid(d.sources[v.i],v,v.t,u),p=u===v.end?1:0;if(i||p){later[u]=later[u]||{t:u,principal:0,interest:0};later[u].principal+=v.amount*p;later[u].interest+=v.amount*i;}}});
+  return {draws:list,cash,headroom,shortfall:Math.max(0,-Math.min(...headroom)),financing,drawn,repaid,outstanding,refinancing,
+    funded:sum(()=>1),fees,refinancingFees:refinancing.reduce((a,e)=>a+e.fee,0),interest,cost,
+    simple:years>TOL?cost/years:null,effective:effectiveAnnual(T,settled),
+    remaining:add(outstanding[T.length-1]),accrued:interest-paid,obligations:Object.values(later).sort((a,b)=>a.t-b.t)};
+}
+function evaluate(d,plan,mode='robust'){
+  validate(d);
+  const scenarios=plan.map((p,k)=>evaluateScenario(d,k,p));
+  const infeasible=scenarios.flatMap((s,k)=>s.shortfall>TOL?[k]:[]);
+  return {mode,plan,scenarios,infeasible,worstCost:Math.max(...scenarios.map(s=>s.cost)),
+    feasible:mode==='base'?!infeasible.includes(0):!infeasible.length};
+}
+// base: cheapest plan for scenario 0; the other scenarios then react as best they can from the point they diverge.
+// robust: lowest worst-case cost with every scenario liquid. An infeasible result still carries the least-shortfall plan.
+function optimize(d,mode='robust'){
+  validate(d);
+  const all=d.scenarios.map((_,k)=>k);
+  if(mode==='base'){
+    const p=solve(d,[0]);
+    return evaluate(d,p?solve(d,all,{fixed:p[0],elastic:true}):solve(d,all,{elastic:true}),mode);
+  }
+  return evaluate(d,solve(d,all)||solve(d,all,{elastic:true}),mode);
+}
+// Carry out a fixed strategy: each draw is cut to what the lender allows in that scenario, with no replacement funding.
+function simulate(d,strategy){
+  validate(d);
+  return d.scenarios.map((z,k)=>{
+    const got=[];let missed=0;
+    for(const v of [...strategy].sort((a,b)=>a.t-b.t)){
+      const s=d.sources[v.i],m=market(z,v.t),due=got.reduce((a,q)=>a+(q.i===v.i&&q.t+s.tenor===v.t?q.amount:0),0);
+      const amount=Math.min(v.amount,v.roll?due*rollShare(s,m):newLimit(s,m,v.t));
+      missed+=v.amount-amount;if(amount>0)got.push({...v,amount});
+    }
+    return {...evaluateScenario(d,k,got),missed};
+  });
+}
+// A: long-term funding now. B: short-term funding now, replaced by the long-term source when it matures.
+const refinancingChoice=(d,amount,short,long)=>({
+  A:simulate(d,[{i:long,t:0,roll:false,amount}]),
+  B:simulate(d,[{i:short,t:0,roll:false,amount},...(d.sources[short].tenor<=d.horizon?[{i:long,t:d.sources[short].tenor,roll:false,amount}]:[])])
+});
+// One paste block for Funding_Optimization_Verifier_V2.xlsx, sheet Web, cell A1. Row positions are fixed: the workbook formulas depend on them.
+function excelRows(d,r){
+  const yes=v=>v?1:0,rows=[];
+  rows.push(['Horizon',d.horizon],['Opening cash',d.opening],['Mode',r.mode],['Unit','THB million'],['Month',...d.periods],['Buffer',...d.buffers],[]);
+  rows.push(['Source','Tenor','Rate %','Fee %','Rollover','Rollover fee %','Coupon months','Committed','Draw from','Draw to','Limit']);
+  d.sources.forEach(s=>rows.push([s.name,s.tenor,s.rate,s.fee,yes(s.rollover),s.rolloverFee,s.coupon,yes(s.committed),s.drawFrom,s.drawTo,s.max]));
+  rows.push([],['Scenario','Shock from','Shock to','Rollover %','Availability %','Rate shift %']);
+  d.scenarios.forEach(z=>rows.push([z.name,z.from,z.to,z.rollover,z.availability,z.rateShift]));
+  rows.push([],['Business cash flow',...d.periods]);
+  d.scenarios.forEach(z=>rows.push([z.name+' in',...z.inflows],[z.name+' out',...z.outflows]));
+  rows.push([],['Source no.','Rollover','Month',...d.scenarios.map(z=>z.name)]);
+  d.sources.forEach((_,i)=>[false,true].forEach(roll=>d.periods.forEach(t=>rows.push([i+1,yes(roll),t,...r.plan.map(p=>{const v=p.find(q=>q.i===i&&q.roll===roll&&q.t===t);return v?v.amount:0;})]))));
+  rows.push([],['Web App result','Horizon cost','Minimum headroom','Simple annualized','Effective annual','Principal at horizon']);
+  d.scenarios.forEach((z,k)=>{const s=r.scenarios[k];rows.push([z.name,s.cost,Math.min(...s.headroom),s.simple===null?'':s.simple,s.effective===null?'':s.effective,s.remaining]);});
+  return rows;
+}
+if(typeof module!=='undefined')module.exports={validate,excelRows,optimize,evaluate,simulate,refinancingChoice,effectiveAnnual,simplex,tree};
+
+const SOURCE_TH=['ตั๋วเงินระยะสั้น (CP)','เงินกู้ธนาคาร','หุ้นกู้ดอกเบี้ยคงที่','วงเงินกู้ผูกพัน'],SCEN_TH=['ปกติ','สภาพคล่องตึง','ต่ออายุไม่ได้','ดอกเบี้ยขึ้น','วิกฤตซ้อน'],COLORS=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'];
+const copyOf=o=>JSON.parse(JSON.stringify(o)),$=id=>document.getElementById(id);
+let d=copyOf(DEFAULT),mode='robust',view=0,current=null,results=null;
+const fmt=(v,n=1)=>(Math.abs(v)<0.5*10**-n?0:v).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const pct=v=>v===null?'–':fmt(v*100,2)+'%',month=t=>t===0?'วันนี้':'เดือน '+t,total=a=>a.reduce((p,q)=>p+q,0),short=v=>v<-TOL;
+const table=(h,rows)=>'<div class="scroll"><table><thead><tr>'+h.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+
+// Every editable number: input id, Thai label, range, where it lives in d. Selects and checkboxes are handled the same way.
+const P=DEFAULT.periods,step=P[1],range=(a,b)=>Array.from({length:(b-a)/step+1},(_,i)=>a+i*step);
+const FIELDS=[{id:'horizon',type:'select',options:P.slice(1),name:t=>t+' เดือน',obj:x=>x,key:'horizon'},{id:'opening',label:'เงินสดตั้งต้น',min:0,max:1e7,obj:x=>x,key:'opening'},
+ ...P.map((t,j)=>({id:'buf'+j,label:'เงินสดขั้นต่ำ '+month(t),min:0,max:1e7,obj:x=>x.buffers,key:j})),
+ ...SCEN_TH.flatMap((th,i)=>[...[['rollover','ต่ออายุได้ (%)',0,100],['availability','วงเงินใหม่ที่ได้ (%)',0,100],['rateShift','ดอกเบี้ยเปลี่ยน (จุด %)',-100,100]].map(([k,l,min,max])=>({id:'z'+i+k,label:l+' ('+th+')',min,max,obj:x=>x.scenarios[i],key:k})),
+  ...['from','to'].map(k=>({id:'z'+i+k,type:'select',label:(k==='from'?'เริ่ม':'ถึง')+' ('+th+')',options:P,name:month,obj:x=>x.scenarios[i],key:k})),
+  ...[['inflows','เงินเข้า'],['outflows','เงินออก']].flatMap(([k,l])=>P.map((t,j)=>({id:'c'+i+k+j,label:l+' '+month(t)+' ('+th+')',min:0,max:1e7,obj:x=>x.scenarios[i][k],key:j})))]),
+ ...SOURCE_TH.flatMap((th,i)=>[...[['max','วงเงินสูงสุด',1e7],['rate','ดอกเบี้ย % ต่อปี',100],['fee','ค่าธรรมเนียมกู้ใหม่ %',99],['rolloverFee','ค่าธรรมเนียมต่ออายุ %',99]].map(([k,l,max])=>({id:'s'+i+k,label:l+' ('+th+')',min:0,max,obj:x=>x.sources[i],key:k})),
+  ...[['tenor','อายุ',range(step,60),t=>t+' เดือน'],['coupon','จ่ายดอกเบี้ย',[0,3,6,12],t=>t?'ทุก '+t+' เดือน':'ครั้งเดียวตอนครบอายุ'],['drawFrom','เบิกได้ตั้งแต่',P,month],['drawTo','เบิกใหม่ได้ถึง',P,month]].map(([k,l,options,name])=>({id:'s'+i+k,type:'select',label:l+' ('+th+')',options,name,obj:x=>x.sources[i],key:k})),
+  ...['rollover','committed'].map(k=>({id:'s'+i+k,type:'checkbox',obj:x=>x.sources[i],key:k}))])];
+const FIELD=Object.fromEntries(FIELDS.map(f=>[f.id,f]));
+const options=f=>f.options.map(v=>'<option value="'+v+'"'+(f.obj(d)[f.key]===v?' selected':'')+'>'+f.name(v)+'</option>').join('');
+const control=id=>{const f=FIELD[id],v=f.obj(d)[f.key];
+ if(f.type==='select')return '<select aria-label="'+f.label+'" id="'+id+'">'+options(f)+'</select>';
+ if(f.type==='checkbox')return '<input id="'+id+'" type="checkbox"'+(v?' checked':'')+'>';
+ return '<input aria-label="'+f.label+'" id="'+id+'" type="number" min="'+f.min+'" step="any" value="'+v+'">';};
+function makeInputs(){
+ $('horizon').innerHTML=options(FIELD.horizon);$('horizon').value=d.horizon;$('opening').value=d.opening;
+ $('bufInputs').innerHTML=P.map((t,j)=>'<div>'+month(t)+control('buf'+j)+'</div>').join('');
+ const grid=(id,pairs)=>'<div class="four">'+pairs.map(([k,th])=>'<div>'+th+control(id+k)+'</div>').join('');
+ $('cfInputs').innerHTML=SCEN_TH.map((_,i)=>'<div id="scen'+i+'">'+grid('z'+i,[['from','ตลาดผิดปกติตั้งแต่'],['to','ถึง'],['rollover','ต่ออายุได้ (%)'],['availability','วงเงินใหม่ที่ได้ (%)'],['rateShift','ดอกเบี้ยเปลี่ยน (จุด %)']])+'</div><div class="months"><span>งวด</span><span>เงินเข้า</span><span>เงินออก</span>'+P.map((t,j)=>'<span>'+month(t)+'</span>'+control('c'+i+'inflows'+j)+control('c'+i+'outflows'+j)).join('')+'</div></div>').join('');
+ $('sourceInputs').innerHTML=SOURCE_TH.map((th,i)=>'<p class="srcname lbl">'+th+'</p>'+grid('s'+i,[['max','วงเงินสูงสุด'],['rate','ดอกเบี้ย % ต่อปี'],['fee','ค่าธรรมเนียมกู้ใหม่ %'],['rolloverFee','ค่าธรรมเนียมต่ออายุ %'],['tenor','อายุ'],['coupon','จ่ายดอกเบี้ย'],['drawFrom','เบิกใหม่ได้ตั้งแต่'],['drawTo','เบิกใหม่ได้ถึง']])+'<div class="checksrow"><label>'+control('s'+i+'rollover')+'ต่ออายุได้</label><label>'+control('s'+i+'committed')+'วงเงินผูกพัน</label></div></div>').join('');
+ showScenario(0);
+}
+const tabs=(n)=>SCEN_TH.map((s,i)=>'<button type="button" data-scenario="'+i+'" aria-pressed="'+(i===n)+'">'+s+'</button>').join('');
+function showScenario(n){$('tabs').innerHTML=tabs(n);SCEN_TH.forEach((_,i)=>$('scen'+i).hidden=i!==n);}
+// Returns null when every input is usable, otherwise a message naming the first bad field.
+function readInputs(){
+ let error=null;
+ const flag=(f,msg)=>{$(f.id).ariaInvalid='true';error=error||msg;};
+ FIELDS.forEach(f=>{
+  if(f.type==='checkbox'){f.obj(d)[f.key]=$(f.id).checked;return;}
+  const raw=$(f.id).value.trim(),v=Number(raw);$(f.id).ariaInvalid='false';
+  if(!f.type&&(raw===''||!Number.isFinite(v)||v<f.min||v>f.max))flag(f,'ช่อง “'+f.label+'” ต้องเป็นตัวเลข '+f.min+' ถึง '+f.max.toLocaleString('en-US'));
+  else f.obj(d)[f.key]=v;});
+ if(!error)d.sources.forEach((s,i)=>{
+  if(s.rollover&&s.rolloverFee>s.fee)flag(FIELD['s'+i+'rolloverFee'],SOURCE_TH[i]+': ค่าธรรมเนียมต่ออายุต้องไม่สูงกว่าค่าธรรมเนียมกู้ใหม่');
+  if(s.coupon&&s.tenor%s.coupon)flag(FIELD['s'+i+'coupon'],SOURCE_TH[i]+': อายุเงินกู้ต้องหารด้วยรอบจ่ายดอกเบี้ยลงตัว');});
+ return error;
+}
+function planCard(r){
+ return (r.feasible?'<div class="cost">ต้นทุนกรณีปกติ <strong>'+fmt(r.scenarios[0].cost)+'</strong> ล้านบาท</div><div class="cost">กรณีแพงที่สุด <b>'+fmt(r.worstCost)+'</b> ล้านบาท'+(r.infeasible.length?' <span class="bad">(ยังไม่นับเงินที่ขาด)</span>':'')+'</div>':'<div class="bad">✕ ไม่มีแผนที่ทำได้</div>')
+ +'<ul class="checks">'+SCEN_TH.map((s,i)=>{const v=r.scenarios[i].shortfall;return v>TOL?'<li class="bad">✕ '+s+': ต่ำกว่าขั้นต่ำ '+fmt(v)+'</li>':'<li><span class="good">✓</span> '+s+': เงินสดพอ</li>';}).join('')+'</ul>';
+}
+function verdict(){
+ const b=results.base,r=results.robust,names=q=>q.infeasible.map(k=>SCEN_TH[k]).join(', ');
+ if(!current.feasible)return '<div class="alert"><b>ไม่มีแผนที่ทำให้เงินสดพอตามเงื่อนไขนี้</b><br>ติดที่สถานการณ์: '+names(current)+' ตัวเลขด้านล่างคือแผนที่ขาดเงินน้อยที่สุด ลองเพิ่มวงเงินผูกพัน ลดเงินสดขั้นต่ำ หรือลดเงินออก</div>';
+ if(!r.feasible)return '<p class="verdict bad">ไม่มีแผนปลอดภัยที่ทำได้ แผนประหยัดนี้ขาดเงินในสถานการณ์: '+names(b)+'</p>';
+ const extra=r.scenarios[0].cost-b.scenarios[0].cost;
+ if(b.infeasible.length)return '<p class="verdict">แผนปลอดภัยแพงกว่าในกรณีปกติ <b>'+fmt(extra)+' ล้านบาท</b> แต่ปิดช่องที่เงินสดอาจต่ำกว่าขั้นต่ำถึง <b>'+fmt(Math.max(...b.scenarios.map(s=>s.shortfall)))+' ล้านบาท</b> ในสถานการณ์: '+names(b)+'</p>';
+ return '<p class="verdict">ทั้งสองแผนมีเงินพอทุกสถานการณ์ แผนปลอดภัยแพงกว่าในกรณีปกติ <b>'+fmt(extra)+'</b> แต่กรณีแพงที่สุดถูกกว่า <b>'+fmt(b.worstCost-r.worstCost)+'</b> ล้านบาท</p>';
+}
+// Shared plot frame: y scale, month axis, crosshair and tooltip. draw(x,y) returns marks; tipHtml(j) returns the tooltip.
+function plot(name,T,values,label,draw,tipHtml,H=260){
+ const box=$(name+'Chart'),W=box.clientWidth||720,narrow=W<520,L=48,R=20,top=22,B=28,hi=Math.max(1,...values),lo=Math.min(0,...values),raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].map(k=>k*p).find(k=>k>=raw),y0=Math.floor(lo/s)*s,y1=Math.ceil(hi/s)*s;
+ const gap=(W-L-R)/T.length,x=j=>L+gap*(j+.5),y=v=>top+(y1-v)/(y1-y0)*(H-top-B);let g='';
+ for(let k=0;k<=Math.round((y1-y0)/s);k++){const v=y0+k*s;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-9?'#8a9ba6':'#e2e9ed')+'"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(+v.toPrecision(6)).toLocaleString('en-US')+'</text>';}
+ T.forEach((t,j)=>g+='<text x="'+x(j)+'" y="'+(H-8)+'" text-anchor="middle">'+(t?(narrow?t:'ด.'+t):(narrow?'0':'วันนี้'))+'</text>');
+ g+='<line id="'+name+'Cross" y1="'+top+'" y2="'+(H-B)+'" stroke="#8a9ba6" visibility="hidden"/>'+draw(x,y,gap);
+ box.innerHTML='<svg role="img" aria-label="'+label+'" viewBox="0 0 '+W+' '+H+'" height="'+H+'" font-size="13" fill="#566875">'+g+'</svg>';
+ const tip=$(name+'Tip'),area=$(name+'Plot');tip.hidden=true;
+ area.onpointerleave=()=>{tip.hidden=true;$(name+'Cross').setAttribute('visibility','hidden');};
+ area.onpointermove=area.onpointerdown=e=>{
+  const j=Math.max(0,Math.min(T.length-1,Math.floor((e.clientX-area.getBoundingClientRect().left-L)/gap))),c=$(name+'Cross');
+  c.setAttribute('x1',x(j));c.setAttribute('x2',x(j));c.setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+month(T[j])+'</b>'+tipHtml(j).map(([k,v,bad])=>'<div><span>'+k+'</span><b class="'+(bad?'bad':'')+'">'+v+'</b></div>').join('');
+  tip.hidden=false;tip.style.left=Math.max(0,x(j)>W/2?x(j)-tip.offsetWidth-14:x(j)+14)+'px';
+ };
+}
+function charts(){
+ if(!current)return;
+ const T=months(d),s=current.scenarios[view];
+ plot('flow',T,[...s.drawn.map(total),...s.repaid.map(a=>-total(a))],'เงินต้นที่เบิกและคืนในแต่ละงวด ดูตัวเลขได้ในตารางละเอียด',(x,y,gap)=>{
+  const w=Math.min(28,gap*.6);let g='';
+  T.forEach((t,j)=>{
+   [[s.drawn[j],1],[s.repaid[j],-1]].forEach(([a,sign])=>{let from=0;a.forEach((v,i)=>{if(v<.05)return;const q=y(sign*from),r=y(sign*(from+v));g+='<rect x="'+(x(j)-w/2)+'" width="'+w+'" y="'+Math.min(q,r)+'" height="'+Math.abs(q-r)+'" rx="2" fill="'+COLORS[i]+'" stroke="#fff" stroke-width="1.5"/>';from+=v;});});
+   const e=s.refinancing.find(q=>q.t===t);
+   if(e&&e.refinanced>.05)g+='<text x="'+x(j)+'" y="'+(y(total(s.drawn[j]))-6)+'" text-anchor="middle" fill="#1c2f3d">⟳ '+fmt(e.refinanced,0)+'</text>';
+  });return g;
+ },j=>[...SOURCE_TH.flatMap((th,i)=>[[th+' เบิก',s.drawn[j][i]],[th+' คืน',s.repaid[j][i]]]).filter(([,v])=>v>.0005).map(([k,v])=>[k,fmt(v)]),['ดอกเบี้ยและค่าธรรมเนียม',fmt(total(s.drawn[j])-total(s.repaid[j])-s.financing[j])]],300);
+ const lines=current.scenarios.map(q=>q.cash),buf=d.buffers.slice(0,T.length);
+ plot('cash',T,[...lines.flat(),...buf],'เงินสดคงเหลือแต่ละงวดเทียบกับเงินสดขั้นต่ำ ดูตัวเลขได้ในตารางละเอียด',(x,y)=>{
+  const line=(a,c,w,dash='')=>'<polyline points="'+a.map((v,j)=>x(j)+','+y(v)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+dash+'/>';
+  return lines.map((a,k)=>k===view?'':line(a,'#b9c6cd',1.5)).join('')+line(buf,'#566875',2,' stroke-dasharray="6 5"')+line(lines[view],'var(--accent)',2.5)+lines[view].map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4.5" fill="var(--accent)" stroke="#fff" stroke-width="2"/>'+(short(s.headroom[j])?'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="8" fill="none" stroke="var(--bad)" stroke-width="2"/>':'')).join('');
+ },j=>[['เงินสด',fmt(s.cash[j])],['ขั้นต่ำ',fmt(d.buffers[j])],['ส่วนเกินขั้นต่ำ',fmt(s.headroom[j]),short(s.headroom[j])]]);
+}
+function compare(){
+ const amount=Number($('cmpAmount').value),a=Number($('cmpShort').value),b=Number($('cmpLong').value);
+ if(!($('cmpAmount').value.trim()!==''&&amount>0&&amount<=1e7)){$('cmpOut').innerHTML='<p class="bad">ยอดกู้ต้องมากกว่า 0</p>';return;}
+ if(a===b){$('cmpOut').innerHTML='<p class="bad">เลือกแหล่งเงินสองแหล่งที่ต่างกัน</p>';return;}
+ const c=refinancingChoice(d,amount,a,b),y=refinancingChoice({...d,horizon:12},amount,a,b),saving=y.A[0].cost-y.B[0].cost,s=d.sources[a];
+ const blocked=y.A[0].missed+y.B[0].missed>TOL;
+ $('cmpOut').innerHTML=(blocked?'<p class="bad">ในกรณีปกติก็กู้ยอดนี้ไม่ได้เต็มจำนวน ตรวจวงเงินและช่วงเวลาที่เบิกได้</p>':'<p>ปีแรก ทาง A เสีย <b>'+fmt(y.A[0].cost,2)+'</b> ทาง B เสีย <b>'+fmt(y.B[0].cost,2)+'</b> ล้านบาท ทาง B '+(saving>=0?'ถูกกว่า ':'แพงกว่า ')+'<b>'+fmt(Math.abs(saving),2)+'</b> ถ้ารีไฟแนนซ์ได้ตามเงื่อนไข</p>')
+ +'<p>ถ้ารีไฟแนนซ์ไม่ได้เลย ทาง B ต้องมีเงินสดคืน <b>'+fmt(-amount*unitFlow(s,terms(d,0,a,0,false),0,s.tenor),2)+'</b> ล้านบาท ในเดือน '+s.tenor+'</p>'
+ +'<h3>ตลอด '+d.horizon+' เดือน แยกตามสถานการณ์</h3>'+table(['สถานการณ์','A ต้นทุน','B ต้นทุน','B เทียบ A','A ต่อปี (IRR)','B ต่อปี (IRR)','B รีไฟแนนซ์ไม่ได้'],SCEN_TH.map((th,k)=>{const p=c.A[k],q=c.B[k],miss=q.missed>TOL;return [th,fmt(p.cost,2),fmt(q.cost,2)+(miss?' *':''),miss?'–':(q.cost>p.cost?'+':'')+fmt(q.cost-p.cost,2),pct(p.effective),miss?'–':pct(q.effective),miss?'<span class="bad">'+fmt(q.missed)+'</span>':'<span class="good">✓ ได้ครบ</span>'];}))
+ +'<p class="sub">* ต้นทุนไม่รวมส่วนที่กู้แทนไม่ได้ จึงเทียบกับทาง A ตรงๆ ไม่ได้</p>'
+ +'<h3>ภาระหลังเดือน '+d.horizon+' ในกรณีปกติ</h3>'+table(['ทางเลือก','เงินต้นคงค้าง','ต้องคืนเงินต้น','ดอกเบี้ยที่ยังต้องจ่าย'],[['A',c.A[0]],['B',c.B[0]]].map(([k,q])=>[k,fmt(q.remaining),q.obligations.filter(o=>o.principal).map(o=>'เดือน '+o.t).join(', ')||'–',fmt(total(q.obligations.map(o=>o.interest)),2)]))
+ +(s.tenor>d.horizon?'<p class="sub">เงินกู้ระยะสั้นของทาง B ยังไม่ครบกำหนดในช่วงประเมินนี้</p>':'');
+}
+function render(){
+ const r=current,s=r.scenarios[view],T=months(d),f3=v=>fmt(v,3),low=Math.min(...s.headroom),names=['สถานการณ์',...T.map(month)];
+ $('cardBase').innerHTML=planCard(results.base);$('cardRobust').innerHTML=planCard(results.robust);$('status').innerHTML=verdict();
+ $('live').className=r.feasible?'':'bad';
+ $('live').textContent=r.feasible?'ผลล่าสุด: ต้นทุนกรณีปกติ '+fmt(r.scenarios[0].cost)+' กรณีแพงที่สุด '+fmt(r.worstCost)+' ล้านบาท':'ไม่มีแผนที่ทำให้เงินสดพอตามเงื่อนไขนี้';
+ $('planTitle').textContent=(mode==='robust'?'แผนปลอดภัย':'แผนประหยัด')+' ใน '+d.horizon+' เดือน';
+ $('view').innerHTML=tabs(view);
+ $('kpis').innerHTML=[['ต้นทุนรวม',fmt(s.cost),'ล้านบาท'],['เฉลี่ยต่อปี (simple)',pct(s.simple),''],['ต่อปีแบบ IRR',pct(s.effective),''],['หนี้คงค้างหลังเดือน '+d.horizon,fmt(s.remaining),'ล้านบาท']].map(([k,v,u])=>'<div><span>'+k+'</span><b>'+v+'</b> <small>'+u+'</small></div>').join('');
+ $('flowLegend').innerHTML=SOURCE_TH.map((th,i)=>'<span><i class="box" style="background:'+COLORS[i]+'"></i>'+th+'</span>').join('')+'<span>บน = เบิก ล่าง = คืน ⟳ = รีไฟแนนซ์</span>';
+ $('refi').innerHTML=s.refinancing.length?table(['งวด','ครบกำหนด','ต่ออายุกับรายเดิม','กู้ใหม่มาคืน','ใช้เงินสดคืน','ค่าธรรมเนียมรีไฟแนนซ์'],s.refinancing.map(e=>[month(e.t),fmt(e.due),fmt(e.rolled),fmt(e.refinanced-e.rolled),fmt(e.fromCash),fmt(e.fee,2)])):'<p class="sub">ไม่มีเงินกู้ครบกำหนดในช่วงนี้</p>';
+ $('cashNote').innerHTML=short(low)?'<span class="bad">'+SCEN_TH[view]+': เงินสดต่ำกว่าขั้นต่ำสูงสุด '+fmt(-low)+' ล้านบาท</span> ดูจุดที่มีวงแดง':SCEN_TH[view]+': พอทุกงวด ส่วนเกินขั้นต่ำที่น้อยที่สุดคือ '+fmt(low)+' ล้านบาท';
+ charts();compare();
+ const later=r.scenarios.flatMap((q,k)=>q.obligations.map(o=>[SCEN_TH[k],'เดือน '+o.t,f3(o.principal),f3(o.interest)]));
+ $('tables').innerHTML='<h3>ต้นทุน</h3>'+table(['สถานการณ์','ค่าธรรมเนียม','ในนั้นเป็นรีไฟแนนซ์','ดอกเบี้ย','ต้นทุนรวม','เฉลี่ยต่อปี','IRR ต่อปี','หนี้คงค้าง','ดอกเบี้ยค้างจ่าย'],r.scenarios.map((q,k)=>[SCEN_TH[k],f3(q.fees),f3(q.refinancingFees),f3(q.interest),f3(q.cost),pct(q.simple),pct(q.effective),f3(q.remaining),f3(q.accrued)]))
+ +'<h3>รายการเบิก: '+SCEN_TH[view]+'</h3>'+table(['งวด','แหล่งเงิน','ประเภท','ยอด','ดอกเบี้ย % ต่อปี','ค่าธรรมเนียม','คืนเงินต้น'],s.draws.filter(v=>v.amount>.0005).map(v=>[month(v.t),SOURCE_TH[v.i],v.roll?'ต่ออายุ':'กู้ใหม่',f3(v.amount),fmt(v.rate*100,2),f3(v.amount*v.fee),month(v.end)]))
+ +'<h3>เงินสดคงเหลือ</h3>'+table(names,[...r.scenarios.map((q,k)=>[SCEN_TH[k],...q.cash.map(f3)]),['เงินสดขั้นต่ำ',...T.map((_,j)=>f3(d.buffers[j]))]])
+ +'<h3>ส่วนที่เกินเงินสดขั้นต่ำ (headroom)</h3>'+table(names,r.scenarios.map((q,k)=>[SCEN_TH[k],...q.headroom.map(v=>short(v)?'<span class="bad">'+f3(v)+'</span>':f3(v))]))
+ +'<h3>ภาระหลังเดือน '+d.horizon+'</h3>'+(later.length?table(['สถานการณ์','งวด','เงินต้น','ดอกเบี้ย'],later):'<p class="sub">ไม่มี</p>');
+}
+function run(){
+ const error=readInputs();
+ $('results').className=$('choice').className=error?'stale':'';$('plans').className=(error?'stale ':'')+'choices';
+ $('copy').disabled=$('export').disabled=!!error;
+ if(error){
+  current=results=null;$('live').className='bad';$('live').textContent=error;$('tables').innerHTML='<p class="sub">แก้ตัวเลขให้ครบก่อน</p>';
+  $('status').innerHTML='<div class="alert">'+error+'<br>ผลที่จางอยู่ยังเป็นของตัวเลขชุดก่อน</div>';return;
+ }
+ results={base:optimize(d,'base'),robust:optimize(d,'robust')};current=results[mode];render();
+}
+function setMode(m){mode=m;run();}
+$('inputs').oninput=run;
+$('modeRobust').onchange=()=>setMode('robust');$('modeBase').onchange=()=>setMode('base');
+$('tabs').onclick=e=>{const n=e.target.dataset.scenario;if(n!==undefined){showScenario(+n);$('tabs').children[n].focus();}};
+$('view').onclick=e=>{const n=e.target.dataset.scenario;if(n!==undefined&&current){view=+n;render();$('view').children[n].focus();}};
+$('choice').oninput=()=>current&&compare();
+$('reset').onclick=()=>{d=copyOf(DEFAULT);makeInputs();run();};
+const block=sep=>excelRows(d,current).map(r=>r.map(v=>typeof v==='number'&&!Number.isInteger(v)?v.toFixed(12):v).join(sep)).join('\n');
+$('copy').onclick=async()=>{if(!current)return;const t=block('\t'),label=$('copy').textContent;try{await navigator.clipboard.writeText(t);$('copy').textContent='คัดลอกแล้ว';setTimeout(()=>$('copy').textContent=label,1200);}catch{prompt('คัดลอกค่าไปวางที่ Web!A1',t);}};
+$('export').onclick=()=>{if(!current)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([block(',')],{type:'text/csv;charset=utf-8;'}));a.download='funding_results_v2.csv';a.click();URL.revokeObjectURL(a.href);};
+window.onresize=charts;
+$('cmpShort').innerHTML=SOURCE_TH.map((s,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+s+'</option>').join('');$('cmpLong').innerHTML=SOURCE_TH.map((s,i)=>'<option value="'+i+'"'+(i===2?' selected':'')+'>'+s+'</option>').join('');
+makeInputs();run();
+</script></body></html>
